@@ -7,7 +7,7 @@ Göz İletişim'e katkı vermek istediğiniz için teşekkürler. Bu program kon
 ## Nasıl yardım edebilirsiniz?
 
 - **Test:** Gerçek bir Tobii Eye Tracker 5 ya da başka bir göz izleme yoluyla deneyip ne zorladı, ne kolaydı yazın. Bakıcı ve kullanıcı deneyimi en değerli katkıdır.
-- **Hata bildirimi:** "Hata bildir" şablonunu kullanın. `kayit.txt` eklerseniz önce içine bakın; sohbet adları geçebilir.
+- **Hata bildirimi:** "Hata bildir" şablonunu kullanın. `kayit.txt` eklerseniz önce içine bakın; eski sürümlerin satırlarında sohbet adları geçebilir.
 - **Ekran ve cümle önerileri:** `src/config/layout.json` ve `kayitli_cumleler.txt` kodsuz düzenlenebilir.
 - **WhatsApp/YouTube betikleri:** siteler değiştikçe `src/config/webapps.json` içindeki seçiciler bozulur; güncel tutmak büyük yardım.
 - **Çeviri ve yeni bakış kaynakları:** `src/Gaze/GazeSources.cs` içindeki `IGazeSource` arayüzünü uygulayarak yeni cihaz eklenebilir.
@@ -16,6 +16,7 @@ Göz İletişim'e katkı vermek istediğiniz için teşekkürler. Bu program kon
 
 - Windows 10/11, .NET SDK 8+ (Visual Studio 2022 ya da `dotnet` CLI).
 - Derleme: `dotnet build src/GozIletisim.csproj -c Release`
+- Testler: `dotnet test testler/Testler.csproj`
 - Sensör olmadan fareyle çalışır (Ayarlar > Bakış kaynağı: mouse).
 - Ekran düzeni: `python araclar/make_layout.py src/config/layout.json` (layout'u üretir), program açıkken F5 yeniden yükler.
 - Önizleme çizimi: `python araclar/preview.py src/config/layout.json cikti_klasoru` (Pillow gerekir, yazı tipi `GOZ_FONT` ile).
