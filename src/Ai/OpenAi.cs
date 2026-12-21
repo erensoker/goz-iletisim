@@ -18,9 +18,9 @@ namespace GozIletisim.Ai
     public class AiConfig
     {
         public string ChatUrl = "https://api.openai.com/v1/chat/completions";
-        public string ChatModel = "gpt-4.1-mini";       // hızlı, "düşünme" süresi yok
-        public string ChatReasoningEffort = "";         // yalnız düşünen modellerde (gpt-5 vb.); kabul edilmezse kendiliğinden çıkarılır
-        public string ChatFallbackModel = "gpt-4o-mini"; // ana model bulunamazsa
+        public string ChatModel = "gpt-6-luna";         // hızlı ve ucuz
+        public string ChatReasoningEffort = "none";     // düşünmeden hemen yanıtla; model kabul etmezse kendiliğinden çıkarılır
+        public string ChatFallbackModel = "gpt-6.1-terra"; // ana model bulunamazsa
         public string SentencePrompt = "";
         public string SummaryPrompt = "";
         public string TtsApi = "auto";       // auto (önce speech, olmazsa realtime) | speech | realtime
@@ -135,17 +135,46 @@ namespace GozIletisim.Ai
         public async Task<string> Chat(string system, string user, CancellationToken ct)
         {
             if (!HasKey) throw new AiException("Yapay zekâ anahtarı girilmemiş");
-            try { return await ChatOnce(Cfg.ChatModel, Cfg.ChatReasoningEffort, system, user, ct).ConfigureAwait(false); }
+            bool hasFallback = !string.IsNullOrEmpty(Cfg.ChatFallbackModel) && Cfg.ChatFallbackModel != Cfg.ChatModel;
+            string res;
+            try { res = await ChatRetry(Cfg.ChatModel, Cfg.ChatReasoningEffort, system, user, ct).ConfigureAwait(false); }
             catch (AiException e) when (e.Message.StartsWith("400") && e.Message.Contains("reasoning"))
             {
                 // bu model "reasoning_effort" almıyor: onsuz dene
-                return await ChatOnce(Cfg.ChatModel, "", system, user, ct).ConfigureAwait(false);
+                res = await ChatRetry(Cfg.ChatModel, "", system, user, ct).ConfigureAwait(false);
             }
-            catch (AiException e) when ((e.Message.StartsWith("404") || e.Message.StartsWith("400")) && e.Message.Contains("model")
-                                        && !string.IsNullOrEmpty(Cfg.ChatFallbackModel) && Cfg.ChatFallbackModel != Cfg.ChatModel)
+            catch (AiException e) when (hasFallback && (e.Message.StartsWith("404") || e.Message.StartsWith("400")) && e.Message.Contains("model"))
             {
-                return await ChatOnce(Cfg.ChatFallbackModel, "", system, user, ct).ConfigureAwait(false);
+                res = await ChatRetry(Cfg.ChatFallbackModel, "", system, user, ct).ConfigureAwait(false);
             }
+            // Boş yanıt (model reddetti / içerik süzgeci / düşünmeye harcayıp yazmadı): yedek modelle bir kez daha
+            if (string.IsNullOrWhiteSpace(res) && hasFallback)
+                res = await ChatRetry(Cfg.ChatFallbackModel, "", system, user, ct).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(res)) throw new AiException("yapay zekâ boş yanıt verdi");
+            return res;
+        }
+
+        /// <summary>Geçici hatalarda (yoğunluk, sunucu hatası, bağlantı kopması) kısa beklemeyle 2 kez daha dener.</summary>
+        async Task<string> ChatRetry(string model, string effort, string system, string user, CancellationToken ct)
+        {
+            for (int attempt = 0; ; attempt++)
+            {
+                try { return await ChatOnce(model, effort, system, user, ct).ConfigureAwait(false); }
+                catch (Exception e) when (attempt < 2 && !ct.IsCancellationRequested && IsTransient(e))
+                {
+                    await Task.Delay(attempt == 0 ? 1000 : 3000, ct).ConfigureAwait(false);
+                }
+            }
+        }
+
+        static bool IsTransient(Exception e)
+        {
+            if (e is HttpRequestException || e is IOException || e is System.Net.WebException) return true;
+            if (e is TaskCanceledException) return false;   // bizim süre sınırımız: tekrar deneme
+            string m = (e.Message ?? "").ToLowerInvariant();
+            if (m.Contains("quota") || m.Contains("billing")) return false;   // kredi yok: denemek boşuna
+            return m.StartsWith("429") || m.StartsWith("500") || m.StartsWith("502") || m.StartsWith("503") || m.StartsWith("504")
+                || m.StartsWith("http 5") || m.Contains("overloaded") || m.Contains("biçimsiz yanıt");
         }
 
         async Task<string> ChatOnce(string model, string effort, string system, string user, CancellationToken ct)
@@ -162,10 +191,21 @@ namespace GozIletisim.Ai
             using (var resp = await Net.Client.SendAsync(req, ct).ConfigureAwait(false))
             {
                 if (!resp.IsSuccessStatusCode) throw new AiException(await ErrorText(resp).ConfigureAwait(false));
-                var d = (Dictionary<string, object>)Json.Parse(await resp.Content.ReadAsStringAsync().ConfigureAwait(false));
-                var choice = (Dictionary<string, object>)d.Arr("choices")[0];
-                var msg = (Dictionary<string, object>)choice["message"];
-                return msg.Str("content", "").Trim();
+                string raw = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+                try
+                {
+                    var d = (Dictionary<string, object>)Json.Parse(raw);
+                    var choices = d.Arr("choices");
+                    if (choices == null || choices.Count == 0) return "";
+                    var choice = (Dictionary<string, object>)choices[0];
+                    var msg = choice.TryGetValue("message", out var mo) ? mo as Dictionary<string, object> : null;
+                    if (msg == null) return "";
+                    // içerik bazen parça listesi olarak gelir: [{type:"text", text:"..."}]
+                    if (msg.TryGetValue("content", out var c) && c is List<object> parts)
+                        return string.Concat(parts.OfType<Dictionary<string, object>>().Select(p => p.Str("text", ""))).Trim();
+                    return (msg.Str("content", "") ?? "").Trim();
+                }
+                catch (Exception ex) when (!(ex is AiException)) { throw new AiException("yapay zekâdan biçimsiz yanıt geldi"); }
             }
         }
 
@@ -203,7 +243,9 @@ namespace GozIletisim.Ai
         public Task<string> Summarize(string text, CancellationToken ct)
         {
             string sys = Cfg.SummaryPrompt.Length > 0 ? Cfg.SummaryPrompt :
-                "Aşağıdaki haberi Türkçe, sade bir dille, 3-4 kısa cümleyle özetle. Haberde olmayan bilgi ekleme.";
+                "Aşağıdaki haberi Türkçe, sade bir dille, 3-4 kısa cümleyle özetle. Haberde olmayan bilgi ekleme. " +
+                "Metinde menü, reklam ya da başka haber başlıkları varsa onları yok say. Metin çok kısaysa elindeki kadarını özetle; " +
+                "özür dileme, açıklama yapma, yalnızca özeti yaz.";
             if (text.Length > 8000) text = text.Substring(0, 8000);
             return Chat(sys, text, ct);
         }
@@ -225,12 +267,25 @@ namespace GozIletisim.Ai
         /// <summary>Önce bugün çalışan ses arayüzü (speech), o kapanınca ya da hata verirse yenisi (realtime).</summary>
         async Task<byte[]> AutoPcm(string text, string voice, double speed, CancellationToken ct)
         {
+            if (speechGone) return await RealtimePcm(text, voice, speed, ct).ConfigureAwait(false);
             try { return await SpeechPcm(text, voice, speed, ct).ConfigureAwait(false); }
             catch (Exception e1) when (!ct.IsCancellationRequested && !IsAccountError(e1))
             {
+                // eski arayüz kapandıysa (6 Ocak 2027) her cümlede önce onu deneyip hastayı bekletme
+                if (IsGone(e1)) speechGone = true;
                 try { return await RealtimePcm(text, voice, speed, ct).ConfigureAwait(false); }
                 catch (Exception e2) { throw new AiException(e1.Message + " / " + e2.Message); }
             }
+        }
+
+        volatile bool speechGone;
+
+        /// <summary>Model ya da adres kaldırılmış (geçici hata değil).</summary>
+        public static bool IsGone(Exception e)
+        {
+            string m = (e.Message ?? "").ToLowerInvariant();
+            return m.StartsWith("404") || m.StartsWith("410") || m.StartsWith("http 404") || m.StartsWith("http 410")
+                || m.Contains("deprecated") || m.Contains("does not exist") || m.Contains("model_not_found");
         }
 
         // anahtar, kota ya da bakiye sorunu: diğer arayüz de aynı hatayı verir, boşuna bekletme
