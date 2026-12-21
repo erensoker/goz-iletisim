@@ -11,6 +11,9 @@ namespace GozIletisim.UI
 
         public KeyDialog(bool hasKey)
         {
+            // %125/%150 ölçekli ekranlarda yazı büyür ama kutular büyümezdi (metin kesilir, düğmeler üst üste binerdi)
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             Text = "Yapay zekâ anahtarı";
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
