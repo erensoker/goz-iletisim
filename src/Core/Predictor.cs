@@ -66,11 +66,13 @@ namespace GozIletisim.Core
         public static void Split(string text, out string prev, out string partial)
         {
             text = text ?? "";
-            var words = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            bool endsWithSpace = text.Length == 0 || text.EndsWith(" ");
+            var words = text.Split(new[] { ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            bool endsWithSpace = text.Length == 0 || text.EndsWith(" ") || text.EndsWith("\n");
             partial = endsWithSpace ? "" : Norm(words.LastOrDefault());
             int prevIdx = endsWithSpace ? words.Length - 1 : words.Length - 2;
-            prev = prevIdx >= 0 ? Norm(words[prevIdx]) : null;
+            // Learn kelimeleri noktalamadan ayırarak öğrenir: "istiyorum," da "istiyorum" olarak aransın
+            prev = prevIdx >= 0 ? Norm(words[prevIdx]).Trim(',', '.', '?', '!', ';', ':') : null;
+            if (prev != null && prev.Length == 0) prev = null;
         }
 
         public List<string> Suggest(string text, int n)
@@ -103,7 +105,7 @@ namespace GozIletisim.Core
         {
             text = text ?? "";
             int i = text.Length;
-            while (i > 0 && text[i - 1] != ' ') i--;
+            while (i > 0 && text[i - 1] != ' ' && text[i - 1] != '\n') i--;
             return text.Substring(0, i) + word + " ";
         }
 
@@ -140,8 +142,8 @@ namespace GozIletisim.Core
         {
             try
             {
-                if (!File.Exists(learnedPath)) return;
-                var root = Json.Parse(File.ReadAllText(learnedPath, Encoding.UTF8)) as Dictionary<string, object>;
+                // dosya bozulduysa .bak yedeğinden: hastanın aylarca öğrettiği kelimeler kaybolmasın
+                var root = Files.ReadWithBackup(learnedPath, t => Json.Parse(t) as Dictionary<string, object>);
                 if (root == null) return;
                 if (root.TryGetValue("words", out var wo) && wo is Dictionary<string, object> wd)
                     foreach (var kv in wd)
@@ -163,10 +165,7 @@ namespace GozIletisim.Core
                 var pd = new Dictionary<string, object>();
                 foreach (var kv in pairs) pd[kv.Key] = (double)kv.Value;
                 var root = new Dictionary<string, object> { { "words", words }, { "pairs", pd } };
-                string tmp = learnedPath + ".tmp";
-                File.WriteAllText(tmp, Json.Write(root), new UTF8Encoding(false));
-                if (File.Exists(learnedPath)) File.Replace(tmp, learnedPath, null);
-                else File.Move(tmp, learnedPath);
+                Files.WriteAtomic(learnedPath, Json.Write(root));
             }
             catch { }
         }

@@ -117,6 +117,9 @@ namespace GozIletisim.Core
                     if (Current != null)
                     {
                         Progress -= dtMs / Math.Max(1, DwellFor(Current)) * 2; // yavaşça boşalt
+                        // sayaç da halkayla birlikte boşalsın: yoksa geri dönünce halka bir anda eski dolu hâline
+                        // zıplayıp hasta beklemeden seçim yapılıyordu
+                        elapsed = Math.Max(0, Progress) * Math.Max(100, DwellFor(Current));
                         if (Progress <= 0) { Current = null; Progress = 0; elapsed = 0; }
                     }
                 }
