@@ -2,7 +2,7 @@
 chcp 65001 >nul
 title Goz Iletisim kaldirma
 set "HEDEF=%LOCALAPPDATA%\GozIletisim"
-echo Bu islem programi, ayarlari, ogrenilen kelimeleri ve kayitli cumleleri siler.
+echo Bu islem programi, ayarlari, ogrenilen kelimeleri, kayitli cumleleri ve notlari siler.
 choice /c EH /m "Devam edilsin mi?"
 if errorlevel 2 exit /b 0
 taskkill /im GozIletisim.exe /f >nul 2>&1
