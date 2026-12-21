@@ -1,0 +1,31 @@
+// Yapay zekâ (OpenAI) ayarları. Anahtar burada DEĞİL, Ayarlar > Ses, yapay zekâ ve hesaplar > "Anahtar" ya da kurulumdaki openai_anahtar.txt ile
+// şifreli olarak saklanır. Model adları OpenAI değiştirdikçe buradan güncellenebilir.
+{
+  "chatUrl": "https://api.openai.com/v1/chat/completions",
+  // hızlı ve düşünme süresi olmayan model (cümle önerisi ve özet birkaç saniyede gelsin)
+  "chatModel": "gpt-4.1-mini",
+  // yalnız gpt-5 gibi düşünen modellerde, ör. "low"; boş = gönderme
+  "chatReasoningEffort": "",
+  // ana model bulunamazsa denenecek model
+  "chatFallbackModel": "gpt-4o-mini",
+
+  // Doğal ses: "auto" = önce /v1/audio/speech (6 Ocak 2027'ye kadar), olmazsa realtime; ya da yalnız "speech" / "realtime"
+  "ttsApi": "auto",
+  "realtimeUrl": "wss://api.openai.com/v1/realtime?model={model}",
+  "realtimeModel": "gpt-realtime-2.1-mini",
+  "speechUrl": "https://api.openai.com/v1/audio/speech",
+  "speechModel": "gpt-4o-mini-tts",
+  "voice": "marin",
+  "voices": ["marin", "cedar", "coral", "sage", "shimmer", "nova", "alloy", "ash", "ballad", "echo", "verse"],
+  "ttsInstructions": "",
+  // bu süre içinde ses gelmezse Windows sesiyle konuşulur (ms); indirme arkada sürer, sonraki sefere hazır olur
+  "ttsTimeoutMs": 5000,
+  // ses modeli metni değiştirirse (ekler, cevap verir) o sesi kullanma
+  "checkTranscript": true,
+  "minSimilarity": 0.75,
+
+  // "Cümle yap" WhatsApp'ta son mesajları da göndersin mi (karşı tarafın mesajları OpenAI'ye gider)
+  "useChatContext": false,
+  "sentencePrompt": "",
+  "summaryPrompt": ""
+}

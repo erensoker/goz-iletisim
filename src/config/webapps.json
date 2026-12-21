@@ -1,0 +1,52 @@
+// Gömülü WhatsApp ve YouTube ayarları.
+// WhatsApp Web ya da YouTube sayfa yapısını değiştirirse yalnızca bu dosyadaki betikler güncellenir.
+// Her betik JSON.stringify(...) ile bir değer döndürür. %AD% yerine sohbet adı (JS metni olarak) konur.
+{
+  "whatsapp": {
+    "url": "https://web.whatsapp.com/",
+    // giriş durumu: "ok" (giriş yapılmış), "qr" (telefonla QR okutulmalı), "loading"
+    "state": "(() => { const q = s => document.querySelector(s); const txt = (document.body ? document.body.innerText : '').slice(0, 3000); if (q('#pane-side') || q('[aria-label=\"Sohbet listesi\"]') || q('[aria-label=\"Chat list\"]') || q('div[role=\"grid\"][aria-rowcount]')) return JSON.stringify('ok'); if (q('div[data-ref] canvas') || q('canvas[aria-label]') || q('[data-ref]') || /Bağlı cihazlar|Linked devices|QR/i.test(txt)) return JSON.stringify('qr'); if (/Google Chrome|Microsoft Edge|tarayıcı|browser/i.test(txt) && /güncelle|update|desteklen|supported/i.test(txt)) return JSON.stringify('browser'); return JSON.stringify('loading'); })()",
+    // görünen sohbetler: [{name, unread}]
+    "chats": "JSON.stringify([...document.querySelectorAll('#pane-side [role=\"listitem\"], #pane-side [role=\"row\"], [aria-label=\"Sohbet listesi\"] [role=\"row\"], [aria-label=\"Chat list\"] [role=\"row\"], [aria-label=\"Sohbet listesi\"] [role=\"listitem\"], [aria-label=\"Chat list\"] [role=\"listitem\"]')].map(li => { const t = li.querySelector('span[title]'); const u = li.querySelector('[aria-label*=\"okunmamış\"], [aria-label*=\"unread\"]'); return t ? {name: t.getAttribute('title'), unread: u ? (u.textContent || '').trim() : ''} : null; }).filter(x => x && x.name))",
+    // adı verilen sohbetin ekrandaki orta noktası
+    "chatPoint": "(() => { const name = %AD%; for (const li of document.querySelectorAll('#pane-side [role=\"listitem\"], #pane-side [role=\"row\"], [aria-label=\"Sohbet listesi\"] [role=\"row\"], [aria-label=\"Chat list\"] [role=\"row\"], [aria-label=\"Sohbet listesi\"] [role=\"listitem\"], [aria-label=\"Chat list\"] [role=\"listitem\"]')) { const t = li.querySelector('span[title]'); if (t && t.getAttribute('title') === name) { li.scrollIntoView({block: 'center'}); const r = li.getBoundingClientRect(); return JSON.stringify({x: r.left + r.width / 2, y: r.top + r.height / 2}); } } return JSON.stringify(null); })()",
+    // açık sohbetin adı
+    "openChat": "(() => { const m = document.querySelector('#main'); if (!m) return JSON.stringify(''); const h = m.querySelector('header'); if (!h) return JSON.stringify('?'); const t = h.querySelector('span[title]'); if (t && t.getAttribute('title')) return JSON.stringify(t.getAttribute('title')); const a = h.querySelector('span[dir=\"auto\"], div[dir=\"auto\"]'); if (a && a.textContent.trim()) return JSON.stringify(a.textContent.trim()); return JSON.stringify((h.innerText || '').split('\\n')[0].trim()); })()",
+    // CDP tıklaması sohbeti açmazsa yedek: satıra sayfa içinden tıklama olayı gönder
+    "chatClick": "(() => { const name = %AD%; for (const li of document.querySelectorAll('#pane-side [role=\"listitem\"], #pane-side [role=\"row\"], [aria-label=\"Sohbet listesi\"] [role=\"row\"], [aria-label=\"Chat list\"] [role=\"row\"], [aria-label=\"Sohbet listesi\"] [role=\"listitem\"], [aria-label=\"Chat list\"] [role=\"listitem\"]')) { const t = li.querySelector('span[title]'); if (t && t.getAttribute('title') === name) { const target = li.querySelector('[role=\"gridcell\"]') || li.firstElementChild || li; for (const ty of ['mousedown', 'mouseup', 'click']) target.dispatchEvent(new MouseEvent(ty, {bubbles: true, cancelable: true, view: window, button: 0})); return JSON.stringify(true); } } return JSON.stringify(false); })()",
+    // açık sohbetteki son mesajlar: [{meta, text, out}]
+    "messages": "JSON.stringify([...document.querySelectorAll('#main [data-pre-plain-text]')].slice(-25).map(r => { const t = r.querySelector('.selectable-text'); return {meta: r.getAttribute('data-pre-plain-text') || '', text: ((t ? t.innerText : r.innerText) || '').trim(), out: !!r.closest('.message-out')}; }).filter(m => m.text))",
+    // mesaj yazma kutusunun orta noktası
+    "composePoint": "(() => { const b = (document.querySelector('footer div[contenteditable=\"true\"][role=\"textbox\"]') || document.querySelector('footer div[contenteditable=\"true\"]')); if (!b) return JSON.stringify(null); b.focus(); const r = b.getBoundingClientRect(); return JSON.stringify({x: r.left + Math.min(40, r.width / 2), y: r.top + r.height / 2}); })()",
+    // yazma kutusunda kalan metin (gönderildi mi kontrolü)
+    "composeText": "(() => { const b = (document.querySelector('footer div[contenteditable=\"true\"][role=\"textbox\"]') || document.querySelector('footer div[contenteditable=\"true\"]')); return JSON.stringify(b ? b.innerText.trim() : null); })()",
+    // mesaj alanının orta noktası (kaydırmak için)
+    "messagesPoint": "(() => { const m = document.querySelector('#main [role=\"application\"], #main .copyable-area, #main'); if (!m) return JSON.stringify(null); const r = m.getBoundingClientRect(); return JSON.stringify({x: r.left + r.width / 2, y: r.top + r.height / 2}); })()",
+    "listPoint": "(() => { const m = (document.querySelector('#pane-side') || document.querySelector('[aria-label=\"Sohbet listesi\"]') || document.querySelector('[aria-label=\"Chat list\"]')); if (!m) return JSON.stringify(null); const r = m.getBoundingClientRect(); return JSON.stringify({x: r.left + r.width / 2, y: r.top + r.height / 2}); })()",
+    // okunaklı olsun diye yazıları büyüt
+    "css": "#main .copyable-text, #main .selectable-text { font-size: 20px !important; line-height: 1.4 !important; } #pane-side span[title] { font-size: 18px !important; }"
+  },
+  "youtube": {
+    "url": "https://www.youtube.com/",
+    // Ayarlar > YouTube girişi: bakıcı fare ve klavyeyle Google hesabına girer, oturum kalır
+    "loginUrl": "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F",
+    "searchUrl": "https://www.youtube.com/results?search_query=%Q%",
+    "watchUrl": "https://www.youtube.com/watch?v=%ID%",
+    // arama sonuçları: [{title, id, channel}]
+    "results": "JSON.stringify((() => { const out = []; const seen = new Set(); for (const a of document.querySelectorAll('a#video-title, a#video-title-link, a.yt-lockup-metadata-view-model__title, a[href*=\"/watch?v=\"][title]')) { const href = a.href || ''; const m = href.match(/[?&]v=([\\w-]{11})/); const title = (a.getAttribute('title') || a.textContent || '').trim(); if (!m || !title || seen.has(m[1])) continue; if (href.includes('/shorts/')) continue; seen.add(m[1]); out.push({title: title, id: m[1]}); if (out.length >= 24) break; } return out; })())",
+    // izleme sayfasında yalnızca video görünsün
+    "watchCss": "html, body { overflow: hidden !important; } #masthead-container, #secondary, #below, #comments, ytd-popup-container, tp-yt-iron-dropdown, #chat { display: none !important; } #movie_player { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 2147483646 !important; background: #000 !important; } #movie_player video { width: 100vw !important; height: 100vh !important; left: 0 !important; top: 0 !important; object-fit: contain !important; }",
+    "player": "(() => { const p = document.getElementById('movie_player'); if (!p || !p.getPlayerState) return JSON.stringify('yok'); %CMD%; return JSON.stringify(String(p.getPlayerState())); })()",
+    "cmdToggle": "if (p.getPlayerState() === 1) p.pauseVideo(); else p.playVideo()",
+    "cmdPlay": "p.playVideo()",
+    "cmdPause": "p.pauseVideo()",
+    "cmdVolUp": "p.unMute(); p.setVolume(Math.min(100, p.getVolume() + 10))",
+    "cmdVolDown": "p.setVolume(Math.max(0, p.getVolume() - 10))",
+    "cmdBack": "p.seekTo(Math.max(0, p.getCurrentTime() - 15), true)",
+    "cmdForward": "p.seekTo(p.getCurrentTime() + 15, true)",
+    "cmdQuality": "p.setPlaybackQualityRange && p.setPlaybackQualityRange('large', 'large')",
+    // "Reklamı atla" düğmesi görünüyorsa orta noktası
+    "skipPoint": "(() => { const b = document.querySelector('.ytp-skip-ad-button, .ytp-ad-skip-button-modern, .ytp-ad-skip-button'); if (!b || !b.offsetParent) return JSON.stringify(null); const r = b.getBoundingClientRect(); return JSON.stringify({x: r.left + r.width / 2, y: r.top + r.height / 2}); })()",
+    "autoSkipAds": true
+  }
+}

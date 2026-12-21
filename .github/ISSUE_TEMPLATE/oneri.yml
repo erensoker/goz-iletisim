@@ -1,0 +1,25 @@
+name: Öneri / Feature request
+description: Yeni bir özellik, ekran ya da cümle önerisi
+labels: ["öneri"]
+body:
+  - type: textarea
+    id: kim
+    attributes:
+      label: Kimin, hangi ihtiyacı için?
+      description: ör. "Sabah bakım sırasında hasta hızlıca 'dur' diyebilmeli"
+    validations:
+      required: true
+  - type: textarea
+    id: oneri
+    attributes:
+      label: Önerdiğiniz çözüm
+  - type: dropdown
+    id: rol
+    attributes:
+      label: Siz
+      options:
+        - Kullanıcıyım (göz ile kullanıyorum)
+        - Bakıcı / yakınıyım
+        - Sağlık profesyoneliyim
+        - Geliştiriciyim
+        - Diğer

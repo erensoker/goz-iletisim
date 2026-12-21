@@ -1,0 +1,177 @@
+﻿GÖZ İLETİŞİM · sürüm 0.6
+========================
+
+Tobii Eye Tracker 5 ile gözle iletişim programı. Bakarak seçilir: bir butona bakınca
+etrafında sarı bir halka dolar, halka dolunca seçim yapılır ve cümle sesli okunur.
+Fare ile de çalışır, sensör gelmeden denemek için fareyi butonun üstünde tutun.
+
+
+1) KURULUM
+----------
+1. Zip dosyasını bir klasöre çıkarın (zip'in içinden çalıştırmayın).
+2. Kur.bat dosyasına çift tıklayın.
+   - Program şuraya kurulur: %LOCALAPPDATA%\GozIletisim (yönetici izni gerekmez).
+   - Masaüstüne ve Başlat menüsüne "Goz Iletisim" kısayolu ekler.
+   - Bilgisayar açılınca otomatik başlasın mı diye sorar.
+3. Windows "Windows kişisel bilgisayarınızı korudu" derse: "Ek bilgi" > "Yine de çalıştır".
+   (Program imzasız olduğu için bu uyarı çıkabilir.)
+
+Gereken: Windows 10 veya 11, 64 bit. .NET Framework 4.7.2+ Windows 10 ile hazır gelir.
+WhatsApp ve YouTube ekranları için Microsoft Edge WebView2 gerekir; çoğu bilgisayarda
+zaten vardır. Yoksa Kur.bat uyarır ve indirme sayfasını açmayı önerir.
+
+Yeni sürümü kurmak için yine Kur.bat'ı çalıştırın. Ayarlar, öğrenilen kelimeler,
+kayıtlı cümleler, OpenAI anahtarı, ses önbelleği ve WhatsApp bağlantısı korunur.
+Dikkat: layout.json, haberler.json, klavye.json, yapay_zeka.json ve webapps.json
+güncellemede yenisiyle değişir. Bunlarda elle değişiklik yaptıysanız önce yedekleyin.
+Kaldırmak için Kaldir.bat.
+
+
+2) TÜRKÇE SES
+-------------
+Program internetsiz, Windows'un Türkçe sesiyle konuşur. İsterseniz daha doğal OpenAI sesi
+de açılabilir (bölüm 7).
+Ses İngilizce ya da hiç çıkmıyorsa:
+  Ayarlar > Saat ve dil > Konuşma > "Ses ekle" > Türkçe'yi kurun, sonra programı yeniden açın.
+Ekranın üstündeki küçük gri satır Türkçe ses bulunamazsa bunu yazar.
+
+
+3) TOBII EYE TRACKER 5 BAĞLAMA
+------------------------------
+a) Sensörü ekranın altına takıp USB'ye bağlayın. Windows "Tobii Experience" kurmayı önerir;
+   önermezse Microsoft Store'da "Tobii Experience" aratıp kurun.
+b) Tobii Experience'ta hastanın kalibrasyonunu yapın (gözler ekrana ~50-80 cm).
+c) Programın bakış verisini okuması için Tobii'nin "Stream Engine" dosyası gerekir:
+   tobii_stream_engine.dll (64 bit). Tobii'nin geliştirici sitesinden (developer.tobii.com,
+   "Stream Engine") Windows için indirin; şartlarını kabul etmek size aittir.
+   Bu dosyayı programın kurulu olduğu klasöre (%LOCALAPPDATA%\GozIletisim) ya da
+   içindeki "tobii" klasörüne koyun. Program ayrıca C:\Program Files\Tobii altını da arar.
+d) Programı açın. Üstteki gri satırda "Tobii bağlı" yazmalı. Bağlıyken fare imleci gizlenir,
+   bakılan yerde küçük sarı bir nokta görünür (Ayarlar'dan kapatılabilir).
+
+Ayarlar > "Bakış kaynağı" ile seçilir:
+  auto  = Tobii veri gönderiyorsa Tobii, göndermiyorsa fare (varsayılan)
+  tobii = yalnızca Tobii
+  mouse = yalnızca fare (gözle fareyi oynatan başka bir programla da kullanılabilir)
+
+
+4) KULLANIM
+-----------
+- Seçmek için butona bakın; halka dolunca seçilir. Göz kırpmak seçimi bozmaz.
+- Söylenen son cümle her ekranın üstünde büyük yazıyla kalır. "Tekrar söyle" ile yeniden okunur.
+- Bakıcıyı çağır: 1,5 saniye bakınca alarm çalar ve ekran kırmızı yanıp söner.
+  Sustur: ekrandaki TAMAM'a bakmak, fareyle tıklamak, Boşluk ya da Esc tuşu.
+- Duraklat: ekranda gezinirken yanlış seçim olmasın diye. Devam için büyük yeşil butona bakın.
+- Ağrı haritası: vücutta yeri seçin (ön/arka), sonra ne hissettiğini ve şiddetini.
+  Örnek: "Sol omzumda çok kaşıntı var." Ön görünümde hastanın sağı ekranın solundadır.
+- Klavye: harfler gruplu. Önce grubu seçin (ABCÇD, EFGĞH, IİJKL, MNOÖP, RSŞTU, ÜVYZ),
+  sonra o gruptaki harfi; harf yazılınca gruplara geri döner. "Geri" yanlış grubu kapatır.
+  Ayarlar > "Klavye düzeni" ile sık kullanılan harflere göre dizilmiş düzene geçilebilir.
+  Gruplar klavye.json'dan değiştirilebilir.
+- Kelime önerileri klavyenin üstündedir. Hasta ne yazarsa onu öğrenir; sık kullandığı kelimeler ve
+  bir kelimeden sonra genelde yazdığı kelime öne çıkar. "Kaydet" yazılanı Kayıtlı cümlelerime ekler.
+- Ayarlar butonu 2 saniye, "Programı kapat" ve "Öğrenilen kelimeleri sıfırla" 2,5 saniye
+  bakış ister (yanlışlıkla seçilmesin diye).
+
+
+- Haberler: kaynağı seçin, sonra başlığı. Haber büyük yazıyla açılır. Ekranın altına
+  bakınca yazı aşağı kayar, üstüne bakınca yukarı. "Sesli oku", "Sustur", "Özetle"
+  (yapay zekâ açıksa). Kaynaklar haberler.json'da; bir sitenin adresi değişirse oradan
+  düzeltilir.
+- WhatsApp: ilk seferde telefonla bağlamak gerekir (bölüm 8). Sohbeti seçin, mesajlar
+  büyük yazıyla açılır. "Sesli oku" son 5 mesajı okur. "Yanıt yaz" gruplu klavyeyi açar,
+  "GÖNDER" mesajı o sohbete yollar.
+- YouTube: klavyeyle aranacak şeyi yazıp "ARA". Sonuçtan videoyu seçin. Yanda Oynat/Durdur,
+  Ses +/−, 15 saniye geri/ileri sarma. Reklamlar geçilebiliyorsa otomatik geçilir.
+- "Cümle yap" (yapay zekâ açıksa): klavyede birkaç kelime yazın, örn. "su soğuk".
+  Üç tam cümle önerir, birini seçince yazı alanına gelir; KONUŞ ile söylenir.
+
+
+5) BAKICI İÇİN TUŞLAR
+---------------------
+  Fare tıklaması : her butonu anında seçer
+  Esc            : programdan çıkar (alarm çalıyorsa susturur)
+  F5             : ayar ve ekran dosyalarını yeniden yükler
+  F2             : bakış kaynağını değiştirir (auto > tobii > mouse)
+  Pause          : duraklat / devam
+WhatsApp ya da YouTube sayfasına fareyle tıkladıysanız Esc ve diğer tuşlar sayfaya gider.
+Önce programın butonlarının olduğu yere bir kez tıklayın.
+
+
+6) DOSYALAR (kurulu klasörde)
+-----------------------------
+  layout.json               ekranlar ve butonlar (düzenleyip F5'e basın)
+  settings.json             bakma süresi vb. ayarlar
+  kelimeler.txt             hazır kelime listesi (kelime<TAB>sıklık)
+  ogrenilen_kelimeler.json  hastanın öğrenilen kelimeleri
+  kayitli_cumleler.txt      kayıtlı cümleler, her satır bir cümle
+  sesler\                   istenirse butonlara özel .wav ses kayıtları
+  klavye.json               klavye grupları
+  haberler.json             haber kaynakları (RSS adresleri)
+  yapay_zeka.json           OpenAI model ve ses ayarları (anahtar burada DEĞİL)
+  webapps.json              WhatsApp/YouTube sayfa ayarları (site değişirse burası güncellenir)
+  yapay_zeka_anahtar.dat    OpenAI anahtarı, Windows kullanıcısına şifreli
+  ses_onbellek\             OpenAI sesiyle üretilmiş cümleler (tekrar parasız çalınır)
+  WebView2\                 WhatsApp/YouTube oturumu
+
+Kelime listesi: FrequencyWords (Hermit Dave, OpenSubtitles 2018), CC BY-SA 4.0.
+Göz verisi yalnızca ekrandaki seçim için kullanılır, hiçbir yere kaydedilmez.
+
+
+7) OPENAI (CHATGPT) · İSTEĞE BAĞLI
+----------------------------------
+Anahtar olmadan program tam çalışır. Anahtar girilince üç şey açılır:
+  - Doğal, robotik olmayan konuşma sesi
+  - Klavyede "Cümle yap"
+  - Haberde "Özetle"
+Anahtarı her kurulumda kendiliğinden eklemek (önerilen):
+  Bir metin dosyası açın, içine yalnızca anahtarı yazın (sk- ile başlar) ve
+  "openai_anahtar.txt" adıyla Kur.bat'ın yanına kaydedin. Kur.bat onu programa aktarır;
+  program ilk açılışta anahtarı o bilgisayarda şifreler, düz dosyayı siler, doğal sesi ve
+  yapay zekâyı kendisi açar.
+  DİKKAT: bu dosya duran bir zip'i alan herkes anahtarınızı kullanabilir. Zip'i paylaşmayın;
+  OpenAI'de bu program için ayrı bir anahtar açıp düşük bir aylık harcama sınırı koyun.
+Elle girmek: Ayarlar > "Ses, yapay zekâ ve hesaplar" > "Anahtar". Bir pencere açılır, anahtarı
+yapıştırıp Kaydet. Anahtar bu bilgisayarda bu Windows kullanıcısına şifreli saklanır;
+boş bırakıp kaydetmek siler. Aynı ekranda:
+  "Konuşma sesi" : Windows / OpenAI (doğal)
+  "OpenAI sesi"  : ses tonu (marin, cedar, coral...), "Sesi dene" ile dinleyin
+  "Yapay zekâ"   : Cümle yap ve Özetle açık/kapalı
+  "Cümle seslerini hazırla": kayıtlı ve hazır cümlelerin sesini önceden indirir;
+                   sonra bunlar internet olmasa da anında, doğal sesle okunur.
+OpenAI'ye ne gider: hastanın söylettiği cümleler (ses için), "Cümle yap"ta yazılan
+kelimeler, "Özetle"de haber metni. WhatsApp mesajları gönderilmez: bunlar her zaman
+Windows sesiyle, bilgisayarda okunur.
+Ses birkaç saniyede gelmezse, internet yoksa ya da hata olursa program aynı cümleyi hemen
+Windows sesiyle söyler. Bakıcıyı çağır alarmı hiçbir zaman internete bağlı değildir.
+Ücret: OpenAI kullanım başına ücret alır, kendi hesabınızdan çıkar. Önbellek sayesinde
+aynı cümle ikinci kez ücretsiz çalınır. Harcama limitini OpenAI hesabınızdan koyabilirsiniz.
+Not: OpenAI'nin eski ses arayüzü 6 Ocak 2027'de kapanacak; program bu yüzden yenisini
+(gerçek zamanlı ses) kullanır. Model adları yapay_zeka.json'dan değiştirilebilir.
+
+
+8) WHATSAPP'I BAĞLAMA (bir kez)
+-------------------------------
+1. Programda WhatsApp'a girin. İlk seferde WhatsApp'ın kare kodu (QR) ekranda görünür.
+2. Telefonda WhatsApp > Ayarlar > Bağlı cihazlar > Cihaz bağla, kodu okutun.
+3. Bağlanınca program sohbet listesine döner. Bağlantı sonraki açılışlarda da kalır.
+WhatsApp 25 saniyede açılmazsa program sayfanın kendisini gösterir; orada ne beklediği görülür.
+Ayarlar > "Ses, yapay zekâ ve hesaplar" > "WhatsApp'ı bağla" da sayfayı doğrudan gösterir.
+Telefonun ara sıra internete bağlanması gerekir; uzun süre bağlanmazsa WhatsApp bağlantıyı
+düşürür ve kod tekrar istenir. Bağlı cihazı telefondan istediğiniz an kaldırabilirsiniz.
+
+
+9) YOUTUBE'A GİRİŞ (bir kez, bakıcı)
+------------------------------------
+Ayarlar > "Ses, yapay zekâ ve hesaplar" > "YouTube'a giriş" (2 saniye bakış ya da fare tıklaması).
+Google giriş sayfası açılır; e-posta ve şifreyi fare ve klavyeyle girin. Bitince "Geri".
+Giriş bu bilgisayarda kalır; abonelikler ve öneriler hastanın hesabından gelir.
+Google bazen programların içindeki tarayıcıda girişe izin vermez ("Bu tarayıcı güvenli
+olmayabilir" der). Öyle olursa YouTube girişsiz de çalışır.
+
+
+10) SORUN OLURSA
+----------------
+Program hata uyarılarını kurulu klasördeki kayit.txt dosyasına yazar
+(%LOCALAPPDATA%\GozIletisim\kayit.txt). Mesaj içerikleri yazılmaz, ama sohbet adları
+geçebilir. Sorunu anlatırken bu dosyayı göndermek işi hızlandırır.

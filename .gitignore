@@ -1,0 +1,32 @@
+# Derleme çıktıları / build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.zip
+dist/
+
+# Tobii DLL'i asla repoya girmez (Tobii'ye ait, dağıtılamaz)
+tobii_stream_engine.dll
+tobii/*.dll
+*.dll
+
+# Gizli bilgiler ve kişisel veriler — asla eklemeyin
+openai_anahtar.txt
+*anahtar*.txt
+*.dat
+.env
+settings.json
+ogrenilen_kelimeler.json
+kayit.txt
+ses_onbellek/
+sesler/*.wav
+WebView2/
+EBWebView/
+
+# Python araçları
+__pycache__/
+*.pyc
+onizleme_cikti/

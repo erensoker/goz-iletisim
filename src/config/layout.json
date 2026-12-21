@@ -1,0 +1,2094 @@
+{
+ "_aciklama": "Ekranlar burada tanımlı. Değiştirdikten sonra programda F5'e basın.",
+ "start": "home",
+ "background": "#11161C",
+ "buttonColor": "#2B3A4A",
+ "textColor": "#FFFFFF",
+ "highlightColor": "#FFD23F",
+ "gap": 10,
+ "screens": [
+  {
+   "id": "home",
+   "title": "Ana ekran",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Bakıcıyı\nçağır",
+       "action": "alarm",
+       "color": "#C62828",
+       "dwell": 1.5
+      },
+      {
+       "label": "İhtiyaçlar",
+       "goto": "needs",
+       "color": "#1565C0"
+      },
+      {
+       "label": "Ağrı\nharitası",
+       "goto": "body_front",
+       "color": "#AD1457"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Klavye",
+       "goto": "keyboard",
+       "color": "#6A1B9A"
+      },
+      {
+       "label": "Kayıtlı\ncümlelerim",
+       "goto": "saved",
+       "color": "#00838F"
+      },
+      {
+       "label": "Duraklat",
+       "action": "pause",
+       "color": "#455A64"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Haberler",
+       "goto": "news_sources",
+       "color": "#283593"
+      },
+      {
+       "label": "WhatsApp",
+       "goto": "wa_home",
+       "color": "#1B7F4B"
+      },
+      {
+       "label": "YouTube",
+       "goto": "yt_search",
+       "color": "#B71C1C"
+      }
+     ]
+    },
+    {
+     "h": 0.4,
+     "buttons": [
+      {
+       "type": "spacer",
+       "w": 5
+      },
+      {
+       "label": "Ayarlar",
+       "goto": "settings",
+       "color": "#263238",
+       "dwell": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "needs",
+   "title": "İhtiyaçlar",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Su istiyorum",
+       "speak": "Su istiyorum",
+       "color": "#1565C0"
+      },
+      {
+       "label": "Pozisyonumu\ndeğiştirin",
+       "speak": "Pozisyonumu değiştirin",
+       "color": "#1565C0"
+      },
+      {
+       "label": "Tuvalete\nihtiyacım var",
+       "speak": "Tuvalete ihtiyacım var",
+       "color": "#1565C0"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Üşüyorum",
+       "speak": "Üşüyorum",
+       "color": "#0277BD"
+      },
+      {
+       "label": "Sıcakladım",
+       "speak": "Sıcakladım",
+       "color": "#0277BD"
+      },
+      {
+       "label": "Balgamım var,\naspirasyon lazım",
+       "speak": "Balgamım var, aspirasyon lazım",
+       "color": "#0277BD"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Nefes almakta\nzorlanıyorum",
+       "speak": "Nefes almakta zorlanıyorum",
+       "color": "#B71C1C"
+      },
+      {
+       "label": "Yorgunum,\ndinlenmek istiyorum",
+       "speak": "Yorgunum, dinlenmek istiyorum",
+       "color": "#00695C"
+      },
+      {
+       "label": "Teşekkür\nederim",
+       "speak": "Teşekkür ederim",
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "body_front",
+   "title": "Ağrı haritası · ön",
+   "rows": [
+    {
+     "h": 5.5,
+     "buttons": [
+      {
+       "type": "canvas",
+       "aspect": 2.3,
+       "leftLabel": "SAĞ",
+       "rightLabel": "SOL",
+       "regions": [
+        {
+         "label": "Baş",
+         "setVar": "yer",
+         "value": "Başımda",
+         "box": [
+          0.43,
+          0.0,
+          0.14,
+          0.15
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Boyun",
+         "setVar": "yer",
+         "value": "Boynumda",
+         "box": [
+          0.445,
+          0.155,
+          0.11,
+          0.09
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nomuz",
+         "setVar": "yer",
+         "value": "Sağ omzumda",
+         "box": [
+          0.32,
+          0.255,
+          0.105,
+          0.11
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nomuz",
+         "setVar": "yer",
+         "value": "Sol omzumda",
+         "box": [
+          0.575,
+          0.255,
+          0.105,
+          0.11
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Göğüs",
+         "setVar": "yer",
+         "value": "Göğsümde",
+         "box": [
+          0.435,
+          0.255,
+          0.13,
+          0.145
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Karın",
+         "setVar": "yer",
+         "value": "Karnımda",
+         "box": [
+          0.435,
+          0.405,
+          0.13,
+          0.125
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Kasık",
+         "setVar": "yer",
+         "value": "Kasığımda",
+         "box": [
+          0.435,
+          0.535,
+          0.13,
+          0.085
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nkol",
+         "setVar": "yer",
+         "value": "Sağ kolumda",
+         "box": [
+          0.19,
+          0.32,
+          0.12,
+          0.2
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nkol",
+         "setVar": "yer",
+         "value": "Sol kolumda",
+         "box": [
+          0.69,
+          0.32,
+          0.12,
+          0.2
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nel",
+         "setVar": "yer",
+         "value": "Sağ elimde",
+         "box": [
+          0.05,
+          0.47,
+          0.13,
+          0.15
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nel",
+         "setVar": "yer",
+         "value": "Sol elimde",
+         "box": [
+          0.82,
+          0.47,
+          0.13,
+          0.15
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nbacak",
+         "setVar": "yer",
+         "value": "Sağ bacağımda",
+         "box": [
+          0.36,
+          0.63,
+          0.115,
+          0.23
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nbacak",
+         "setVar": "yer",
+         "value": "Sol bacağımda",
+         "box": [
+          0.525,
+          0.63,
+          0.115,
+          0.23
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nayak",
+         "setVar": "yer",
+         "value": "Sağ ayağımda",
+         "box": [
+          0.3,
+          0.87,
+          0.15,
+          0.13
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nayak",
+         "setVar": "yer",
+         "value": "Sol ayağımda",
+         "box": [
+          0.55,
+          0.87,
+          0.15,
+          0.13
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": 0.6,
+     "buttons": [
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Arkamı göster",
+       "action": "goto",
+       "target": "body_back",
+       "color": "#5D4037",
+       "w": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "body_back",
+   "title": "Ağrı haritası · arka",
+   "rows": [
+    {
+     "h": 5.5,
+     "buttons": [
+      {
+       "type": "canvas",
+       "aspect": 2.3,
+       "leftLabel": "SOL",
+       "rightLabel": "SAĞ",
+       "regions": [
+        {
+         "label": "Başın\narkası",
+         "setVar": "yer",
+         "value": "Başımın arkasında",
+         "box": [
+          0.43,
+          0.0,
+          0.14,
+          0.15
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Ense",
+         "setVar": "yer",
+         "value": "Ensemde",
+         "box": [
+          0.445,
+          0.155,
+          0.11,
+          0.09
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nomuz",
+         "setVar": "yer",
+         "value": "Sol omzumda",
+         "box": [
+          0.32,
+          0.255,
+          0.105,
+          0.11
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nomuz",
+         "setVar": "yer",
+         "value": "Sağ omzumda",
+         "box": [
+          0.575,
+          0.255,
+          0.105,
+          0.11
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sırt",
+         "setVar": "yer",
+         "value": "Sırtımda",
+         "box": [
+          0.435,
+          0.255,
+          0.13,
+          0.145
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Bel",
+         "setVar": "yer",
+         "value": "Belimde",
+         "box": [
+          0.435,
+          0.405,
+          0.13,
+          0.11
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Kuyruk\nsokumu",
+         "setVar": "yer",
+         "value": "Kuyruk sokumumda",
+         "box": [
+          0.435,
+          0.52,
+          0.13,
+          0.1
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nkol",
+         "setVar": "yer",
+         "value": "Sol kolumda",
+         "box": [
+          0.19,
+          0.32,
+          0.12,
+          0.2
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nkol",
+         "setVar": "yer",
+         "value": "Sağ kolumda",
+         "box": [
+          0.69,
+          0.32,
+          0.12,
+          0.2
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nel",
+         "setVar": "yer",
+         "value": "Sol elimde",
+         "box": [
+          0.05,
+          0.47,
+          0.13,
+          0.15
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nel",
+         "setVar": "yer",
+         "value": "Sağ elimde",
+         "box": [
+          0.82,
+          0.47,
+          0.13,
+          0.15
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\nbacak",
+         "setVar": "yer",
+         "value": "Sol bacağımın arkasında",
+         "box": [
+          0.36,
+          0.63,
+          0.115,
+          0.23
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\nbacak",
+         "setVar": "yer",
+         "value": "Sağ bacağımın arkasında",
+         "box": [
+          0.525,
+          0.63,
+          0.115,
+          0.23
+         ],
+         "shape": "rect",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sol\ntopuk",
+         "setVar": "yer",
+         "value": "Sol topuğumda",
+         "box": [
+          0.3,
+          0.87,
+          0.15,
+          0.13
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        },
+        {
+         "label": "Sağ\ntopuk",
+         "setVar": "yer",
+         "value": "Sağ topuğumda",
+         "box": [
+          0.55,
+          0.87,
+          0.15,
+          0.13
+         ],
+         "shape": "ellipse",
+         "then": "pain_type"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "h": 0.6,
+     "buttons": [
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Önümü göster",
+       "action": "goto",
+       "target": "body_front",
+       "color": "#5D4037",
+       "w": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pain_type",
+   "title": "Ne hissediyorsunuz?",
+   "rows": [
+    {
+     "h": 0.5,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "{yer} ne var?"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Ağrı",
+       "setVar": "his",
+       "value": "ağrı",
+       "action": "goto",
+       "target": "pain_level",
+       "color": "#AD1457"
+      },
+      {
+       "label": "Kaşıntı",
+       "setVar": "his",
+       "value": "kaşıntı",
+       "action": "goto",
+       "target": "pain_level",
+       "color": "#AD1457"
+      },
+      {
+       "label": "Uyuşma",
+       "setVar": "his",
+       "value": "uyuşma",
+       "action": "goto",
+       "target": "pain_level",
+       "color": "#AD1457"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Yanma",
+       "setVar": "his",
+       "value": "yanma",
+       "action": "goto",
+       "target": "pain_level",
+       "color": "#AD1457"
+      },
+      {
+       "label": "Kramp",
+       "setVar": "his",
+       "value": "kramp",
+       "action": "goto",
+       "target": "pain_level",
+       "color": "#AD1457"
+      },
+      {
+       "label": "Baskı /\nsıkışma",
+       "setVar": "his",
+       "value": "sıkışma",
+       "action": "goto",
+       "target": "pain_level",
+       "color": "#AD1457"
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pain_level",
+   "title": "Ne kadar?",
+   "rows": [
+    {
+     "h": 0.5,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "{yer} {his}: ne kadar?"
+      }
+     ]
+    },
+    {
+     "h": 2,
+     "buttons": [
+      {
+       "label": "Hafif",
+       "setVar": "siddet",
+       "value": "hafif",
+       "speak": "{yer} {siddet} {his} var.",
+       "then": "home",
+       "color": "#F9A825",
+       "textColor": "#1A1A1A"
+      },
+      {
+       "label": "Orta",
+       "setVar": "siddet",
+       "value": "orta derecede",
+       "speak": "{yer} {siddet} {his} var.",
+       "then": "home",
+       "color": "#EF6C00"
+      },
+      {
+       "label": "Çok",
+       "setVar": "siddet",
+       "value": "çok",
+       "speak": "{yer} {siddet} {his} var.",
+       "then": "home",
+       "color": "#C62828"
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keyboard",
+   "title": "Klavye",
+   "keyboard": true,
+   "textBuffer": "main",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "textbar"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "type": "predict",
+       "index": 0,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 1,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 2,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 3,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 4,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 3.2,
+     "buttons": [
+      {
+       "type": "keypad",
+       "color": "#4527A0"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Ana\nekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Kaydet",
+       "action": "save",
+       "color": "#00838F"
+      },
+      {
+       "label": "Temizle",
+       "action": "clear",
+       "color": "#5D4037"
+      },
+      {
+       "label": "Sil",
+       "action": "backspace",
+       "color": "#6D4C41"
+      },
+      {
+       "label": "BOŞLUK",
+       "action": "space",
+       "color": "#3D5A80",
+       "w": 1.5
+      },
+      {
+       "label": "Cümle\nyap",
+       "action": "aiSentence",
+       "color": "#00897B"
+      },
+      {
+       "label": "KONUŞ",
+       "action": "speakText",
+       "color": "#2E7D32",
+       "w": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "saved",
+   "title": "Kayıtlı cümlelerim",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "saved",
+       "index": 0,
+       "color": "#00838F"
+      },
+      {
+       "type": "saved",
+       "index": 1,
+       "color": "#00838F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "saved",
+       "index": 2,
+       "color": "#00838F"
+      },
+      {
+       "type": "saved",
+       "index": 3,
+       "color": "#00838F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "saved",
+       "index": 4,
+       "color": "#00838F"
+      },
+      {
+       "type": "saved",
+       "index": 5,
+       "color": "#00838F"
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "savedPage",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "savedPage",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings",
+   "title": "Ayarlar",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Bakma süresi: {dwellS} sn",
+       "w": 2.2
+      },
+      {
+       "label": "−",
+       "action": "adjust",
+       "target": "dwellMs",
+       "delta": -100,
+       "color": "#37474F"
+      },
+      {
+       "label": "+",
+       "action": "adjust",
+       "target": "dwellMs",
+       "delta": 100,
+       "color": "#37474F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Klavye bakma süresi: {keyboardDwellS} sn",
+       "w": 2.2
+      },
+      {
+       "label": "−",
+       "action": "adjust",
+       "target": "keyboardDwellMs",
+       "delta": -100,
+       "color": "#37474F"
+      },
+      {
+       "label": "+",
+       "action": "adjust",
+       "target": "keyboardDwellMs",
+       "delta": 100,
+       "color": "#37474F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Konuşma hızı: {speechRate}",
+       "w": 2.2
+      },
+      {
+       "label": "−",
+       "action": "adjust",
+       "target": "speechRate",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "+",
+       "action": "adjust",
+       "target": "speechRate",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Bakış noktası:\n{showGazeDot}",
+       "action": "adjust",
+       "target": "showGazeDot",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sesi dene",
+       "action": "testVoice",
+       "color": "#37474F"
+      },
+      {
+       "label": "Bakış kaynağı:\n{gazeSource}",
+       "action": "adjust",
+       "target": "gazeSource",
+       "color": "#37474F",
+       "dwell": 1.5
+      },
+      {
+       "label": "Klavye düzeni:\n{keyboardLayout}",
+       "action": "cycle",
+       "target": "keyboardLayout",
+       "color": "#37474F",
+       "repeat": false
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#455A64"
+      },
+      {
+       "label": "Ses, yapay zekâ\nve hesaplar",
+       "goto": "settings_ai",
+       "color": "#00695C"
+      },
+      {
+       "label": "Öğrenilen kelimeleri\nsıfırla ({learnedCount})",
+       "action": "resetLearning",
+       "color": "#8E2424",
+       "dwell": 2.5,
+       "repeat": false
+      },
+      {
+       "label": "Programı\nkapat",
+       "action": "exit",
+       "color": "#8E2424",
+       "dwell": 2.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "settings_ai",
+   "title": "Ses, yapay zekâ ve hesaplar",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Konuşma sesi:\n{ttsProvider}",
+       "action": "adjust",
+       "target": "ttsProvider",
+       "color": "#37474F",
+       "dwell": 1.5,
+       "repeat": false
+      },
+      {
+       "label": "OpenAI sesi:\n{openAiVoice}",
+       "action": "cycle",
+       "target": "openAiVoice",
+       "color": "#37474F",
+       "repeat": false
+      },
+      {
+       "label": "Sesi dene",
+       "action": "testVoice",
+       "color": "#37474F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Yapay zekâ:\n{aiEnabled}",
+       "action": "adjust",
+       "target": "aiEnabled",
+       "color": "#37474F",
+       "dwell": 1.5,
+       "repeat": false
+      },
+      {
+       "label": "Anahtar: {aiKeyState}\n(bakıcı girer)",
+       "action": "aiKey",
+       "color": "#5D4037",
+       "dwell": 2.5
+      },
+      {
+       "label": "Cümle seslerini\nhazırla",
+       "action": "prepareVoices",
+       "color": "#00695C",
+       "dwell": 1.5
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "YouTube'a giriş\n(bakıcı)",
+       "action": "ytLogin",
+       "color": "#8E1B1B",
+       "dwell": 2
+      },
+      {
+       "label": "WhatsApp'ı bağla\n(sayfayı göster)",
+       "goto": "wa_page",
+       "color": "#1B7F4B",
+       "dwell": 2
+      }
+     ]
+    },
+    {
+     "h": 0.5,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "OpenAI sesi internet ister; yoksa Windows sesi konuşur. Hazırlanan sesler internetsiz de çalar.",
+       "textColor": "#90A4AE"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#455A64"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#455A64"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "news_sources",
+   "title": "Haberler · kaynak",
+   "rows": [
+    {
+     "h": 0.4,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Hangi kaynaktan okumak istersiniz?"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 0,
+       "color": "#283593"
+      },
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 1,
+       "color": "#283593"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 2,
+       "color": "#283593"
+      },
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 3,
+       "color": "#283593"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 4,
+       "color": "#283593"
+      },
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 5,
+       "color": "#283593"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 6,
+       "color": "#283593"
+      },
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 7,
+       "color": "#283593"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "news_list",
+   "title": "Haberler · {kaynak}",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "headlines",
+       "index": 0,
+       "color": "#303F9F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "headlines",
+       "index": 1,
+       "color": "#303F9F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "headlines",
+       "index": 2,
+       "color": "#303F9F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "headlines",
+       "index": 3,
+       "color": "#303F9F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "headlines",
+       "index": 4,
+       "color": "#303F9F"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "headlines",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Kaynaklar",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "headlines",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "news_read",
+   "title": "Haber",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "reader",
+       "w": 3.2
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Sesli oku",
+         "action": "readAloud",
+         "color": "#2E7D32"
+        },
+        {
+         "label": "Sustur",
+         "action": "stopSpeech",
+         "color": "#37474F"
+        },
+        {
+         "label": "Özetle",
+         "action": "summarize",
+         "color": "#00897B"
+        },
+        {
+         "label": "Yukarı",
+         "action": "scroll",
+         "delta": -0.8,
+         "color": "#37474F"
+        },
+        {
+         "label": "Aşağı",
+         "action": "scroll",
+         "delta": 0.8,
+         "color": "#37474F"
+        },
+        {
+         "label": "Başlıklar",
+         "action": "back",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wa_home",
+   "title": "WhatsApp",
+   "webApp": "whatsapp",
+   "rows": [
+    {
+     "h": 0.4,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "WhatsApp: {waDurum}",
+       "textColor": "#9CCC65"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 0,
+       "color": "#1B7F4B"
+      },
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 1,
+       "color": "#1B7F4B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 2,
+       "color": "#1B7F4B"
+      },
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 3,
+       "color": "#1B7F4B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 4,
+       "color": "#1B7F4B"
+      },
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 5,
+       "color": "#1B7F4B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 6,
+       "color": "#1B7F4B"
+      },
+      {
+       "type": "item",
+       "list": "waChats",
+       "index": 7,
+       "color": "#1B7F4B"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "waChats",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "waChats",
+       "delta": 1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Daha fazla\nsohbet",
+       "action": "waScroll",
+       "delta": 700,
+       "color": "#37474F"
+      },
+      {
+       "label": "Yenile",
+       "action": "waRefresh",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sayfayı\ngöster",
+       "goto": "wa_page",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wa_chat",
+   "title": "WhatsApp · {waSohbet}",
+   "webApp": "whatsapp",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "reader",
+       "w": 3.2
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Yanıt yaz",
+         "goto": "wa_compose",
+         "color": "#1B7F4B"
+        },
+        {
+         "label": "Sesli oku",
+         "action": "waReadAloud",
+         "color": "#2E7D32"
+        },
+        {
+         "label": "Yenile",
+         "action": "waMessages",
+         "color": "#37474F"
+        },
+        {
+         "label": "Yukarı",
+         "action": "scroll",
+         "delta": -0.8,
+         "color": "#37474F"
+        },
+        {
+         "label": "Aşağı",
+         "action": "scroll",
+         "delta": 0.8,
+         "color": "#37474F"
+        },
+        {
+         "label": "Sohbetler",
+         "action": "back",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wa_compose",
+   "title": "WhatsApp mesajı",
+   "keyboard": true,
+   "textBuffer": "wa",
+   "rows": [
+    {
+     "h": 0.45,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Kime: {waSohbet}",
+       "textColor": "#9CCC65"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "textbar"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "type": "predict",
+       "index": 0,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 1,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 2,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 3,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 4,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 3.2,
+     "buttons": [
+      {
+       "type": "keypad",
+       "color": "#4527A0"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Sohbete\ndön",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Temizle",
+       "action": "clear",
+       "color": "#5D4037"
+      },
+      {
+       "label": "Sil",
+       "action": "backspace",
+       "color": "#6D4C41"
+      },
+      {
+       "label": "BOŞLUK",
+       "action": "space",
+       "color": "#3D5A80",
+       "w": 1.5
+      },
+      {
+       "label": "Cümle\nyap",
+       "action": "aiSentence",
+       "color": "#00897B"
+      },
+      {
+       "label": "GÖNDER",
+       "action": "waSend",
+       "color": "#1B7F4B",
+       "w": 1.4,
+       "dwell": 1.3,
+       "repeat": false
+      }
+     ]
+    }
+   ],
+   "webApp": "whatsapp"
+  },
+  {
+   "id": "wa_page",
+   "title": "WhatsApp sayfası",
+   "webApp": "whatsapp",
+   "rows": [
+    {
+     "h": 0.4,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "{waDurum}",
+       "textColor": "#9CCC65"
+      }
+     ]
+    },
+    {
+     "h": 4,
+     "buttons": [
+      {
+       "type": "web",
+       "w": 4
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Sohbetler",
+         "action": "back",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_search",
+   "title": "YouTube araması",
+   "keyboard": true,
+   "textBuffer": "yt",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "textbar"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "type": "predict",
+       "index": 0,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 1,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 2,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 3,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 4,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 3.2,
+     "buttons": [
+      {
+       "type": "keypad",
+       "color": "#4527A0"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Ana\nekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Temizle",
+       "action": "clear",
+       "color": "#5D4037"
+      },
+      {
+       "label": "Sil",
+       "action": "backspace",
+       "color": "#6D4C41"
+      },
+      {
+       "label": "BOŞLUK",
+       "action": "space",
+       "color": "#3D5A80",
+       "w": 1.5
+      },
+      {
+       "label": "ARA",
+       "action": "ytSearch",
+       "color": "#B71C1C",
+       "w": 1.4
+      }
+     ]
+    }
+   ],
+   "webApp": "youtube"
+  },
+  {
+   "id": "yt_results",
+   "title": "YouTube · sonuçlar",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytResults",
+       "index": 0,
+       "color": "#8E1B1B"
+      },
+      {
+       "type": "item",
+       "list": "ytResults",
+       "index": 1,
+       "color": "#8E1B1B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytResults",
+       "index": 2,
+       "color": "#8E1B1B"
+      },
+      {
+       "type": "item",
+       "list": "ytResults",
+       "index": 3,
+       "color": "#8E1B1B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytResults",
+       "index": 4,
+       "color": "#8E1B1B"
+      },
+      {
+       "type": "item",
+       "list": "ytResults",
+       "index": 5,
+       "color": "#8E1B1B"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "ytResults",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Yeni arama",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "ytResults",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_watch",
+   "title": "YouTube",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "web",
+       "w": 3.4
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Oynat /\nDurdur",
+         "action": "yt",
+         "target": "cmdToggle",
+         "color": "#B71C1C",
+         "repeat": false
+        },
+        {
+         "label": "Ses +",
+         "action": "yt",
+         "target": "cmdVolUp",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ses −",
+         "action": "yt",
+         "target": "cmdVolDown",
+         "color": "#37474F"
+        },
+        {
+         "label": "Geri sar",
+         "action": "yt",
+         "target": "cmdBack",
+         "color": "#37474F"
+        },
+        {
+         "label": "İleri sar",
+         "action": "yt",
+         "target": "cmdForward",
+         "color": "#37474F"
+        },
+        {
+         "label": "Sonuçlar",
+         "action": "back",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_page",
+   "title": "YouTube sayfası",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "web",
+       "w": 4
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Geri",
+         "action": "back",
+         "color": "#37474F"
+        },
+        {
+         "label": "Giriş yap\n(bakıcı)",
+         "action": "ytLogin",
+         "color": "#8E1B1B",
+         "dwell": 2
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ai_options",
+   "title": "Cümle önerileri",
+   "rows": [
+    {
+     "h": 0.45,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Hangisini kullanmak istersiniz?"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "aiOptions",
+       "index": 0,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "aiOptions",
+       "index": 1,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "aiOptions",
+       "index": 2,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

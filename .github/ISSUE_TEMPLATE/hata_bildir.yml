@@ -1,0 +1,57 @@
+name: Hata bildir / Bug report
+description: Program beklendiği gibi çalışmıyor
+labels: ["hata"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Teşekkürler! Lütfen **anahtar, şifre, telefon numarası ya da hastaya ait bilgi paylaşmayın.** `kayit.txt` eklerseniz önce içine bakın.
+  - type: input
+    id: surum
+    attributes:
+      label: Program sürümü
+      placeholder: "ör. 0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows sürümü ve bilgisayar
+      placeholder: "ör. Windows 10 22H2, i3, 4 GB RAM"
+  - type: dropdown
+    id: kaynak
+    attributes:
+      label: Bakış kaynağı
+      options:
+        - Tobii Eye Tracker 5
+        - Başka bir göz izleme cihazı
+        - Fare
+    validations:
+      required: true
+  - type: dropdown
+    id: ekran
+    attributes:
+      label: Hangi bölümde?
+      options:
+        - Seçim / bakma
+        - Klavye / kelime tahmini
+        - Ağrı haritası / ihtiyaçlar
+        - Ses (Windows)
+        - OpenAI (ses, Cümle yap, Özetle)
+        - Haberler
+        - WhatsApp
+        - YouTube
+        - Kurulum
+        - Diğer
+  - type: textarea
+    id: ne_oldu
+    attributes:
+      label: Ne oldu, ne bekliyordunuz?
+      description: Adım adım yazın. Ekranda çıkan uyarı yazısını da ekleyin.
+    validations:
+      required: true
+  - type: textarea
+    id: kayit
+    attributes:
+      label: kayit.txt (isteğe bağlı, içine baktıktan sonra)
+      render: text

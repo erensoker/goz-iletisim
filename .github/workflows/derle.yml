@@ -1,0 +1,22 @@
+name: Derle
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Derle
+        run: dotnet build src/GozIletisim.csproj -c Release
+      - name: Tobii DLL'i ya da anahtar dosyası olmadığını kontrol et
+        shell: bash
+        run: |
+          if git ls-files | grep -iE 'tobii_stream_engine|openai_anahtar|\.dat$'; then echo "Yasak dosya bulundu"; exit 1; fi
+          if git grep -nE 'sk-(proj-)?[A-Za-z0-9_-]{20,}'; then echo "API anahtarına benzeyen metin bulundu"; exit 1; fi
