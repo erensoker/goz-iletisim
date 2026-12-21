@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
+using GozIletisim.Core;
 
 namespace GozIletisim.Gaze
 {
@@ -50,9 +51,10 @@ namespace GozIletisim.Gaze
         readonly List<string> foundUrls = new List<string>();
 
         readonly object sync = new object();
-        float gx, gy; bool gValid; int gTick;
+        float gx, gy; bool gValid; long gTick;
         volatile bool running = true;
         volatile string status = "Tobii başlatılıyor";
+        string loggedStatus;
         volatile bool connected;
         readonly Thread thread;
         readonly Func<Rectangle> screenBounds;
@@ -71,6 +73,15 @@ namespace GozIletisim.Gaze
         public bool Connected => connected;
         public string Status => status;
 
+        /// <summary>Durum değişince kayit.txt'ye de yazar: Tobii kurulumunda sorun olursa bakıcı bu dosyayı gönderebilir.</summary>
+        void SetStatus(string s)
+        {
+            status = s;
+            if (s == loggedStatus) return;
+            loggedStatus = s;
+            Program.Log("Tobii: " + s, null);
+        }
+
         public PointF? Current
         {
             get
@@ -78,7 +89,7 @@ namespace GozIletisim.Gaze
                 lock (sync)
                 {
                     // 300 ms'den eski veri: göz kırpma/bakmıyor
-                    if (!gValid || Environment.TickCount - gTick > 300) return null;
+                    if (!gValid || Uptime.Ms - gTick > 300) return null;
                     var b = screenBounds();
                     return new PointF(b.X + gx * b.Width, b.Y + gy * b.Height);
                 }
@@ -91,7 +102,7 @@ namespace GozIletisim.Gaze
             lock (sync)
             {
                 gValid = g.validity == 1;
-                if (gValid) { gx = g.x; gy = g.y; gTick = Environment.TickCount; }
+                if (gValid) { gx = g.x; gy = g.y; gTick = Uptime.Ms; }
             }
         }
 
@@ -147,6 +158,7 @@ namespace GozIletisim.Gaze
                     gazeUnsubscribe = Fn<DeviceFn>(lib, "tobii_gaze_point_unsubscribe");
                     getVersion(out var v);
                     apiMajor = v.major;
+                    Program.Log("Tobii: " + path + " yüklendi, Stream Engine " + v.major + "." + v.minor + "." + v.revision + "." + v.build, null);
                     if (apiMajor >= 4)
                     {
                         deviceCreate4 = Fn<DeviceCreate4Fn>(lib, "tobii_device_create");
@@ -170,16 +182,16 @@ namespace GozIletisim.Gaze
             {
                 if (!LoadDll())
                 {
-                    status = "Tobii yazılımı (tobii_stream_engine.dll) bulunamadı";
+                    SetStatus("Tobii yazılımı (tobii_stream_engine.dll) bulunamadı");
                     return;
                 }
-                if (apiCreate(out IntPtr api, IntPtr.Zero, IntPtr.Zero) != NO_ERROR) { status = "Tobii başlatılamadı"; return; }
+                if (apiCreate(out IntPtr api, IntPtr.Zero, IntPtr.Zero) != NO_ERROR) { SetStatus("Tobii başlatılamadı"); return; }
                 try { DeviceLoop(api); }
                 finally { apiDestroy(api); }
             }
             catch (Exception ex)
             {
-                status = "Tobii hatası: " + ex.Message;
+                SetStatus("Tobii hatası: " + ex.Message);
                 connected = false;
             }
         }
@@ -193,7 +205,7 @@ namespace GozIletisim.Gaze
                 enumerate(api, urlCb, IntPtr.Zero);
                 if (foundUrls.Count == 0)
                 {
-                    status = "Tobii cihazı bulunamadı (USB takılı ve Tobii Experience açık mı?)";
+                    SetStatus("Tobii cihazı bulunamadı (USB takılı ve Tobii Experience açık mı?)");
                     connected = false;
                     Sleep(2000);
                     continue;
@@ -202,29 +214,35 @@ namespace GozIletisim.Gaze
                 IntPtr dev;
                 int r = apiMajor >= 4 ? deviceCreate4(api, foundUrls[0], FIELD_OF_USE_INTERACTIVE, out dev)
                                       : deviceCreate3(api, foundUrls[0], out dev);
-                if (r != NO_ERROR) { status = "Tobii cihazına bağlanılamadı (kod " + r + ")"; Sleep(2000); continue; }
+                if (r != NO_ERROR) { SetStatus("Tobii cihazına bağlanılamadı (kod " + r + ")"); Sleep(2000); continue; }
 
                 try
                 {
                     r = gazeSubscribe(dev, gazeCb, IntPtr.Zero);
-                    if (r != NO_ERROR) { status = "Bakış verisi alınamadı (kod " + r + ")"; Sleep(2000); continue; }
+                    if (r != NO_ERROR) { SetStatus("Bakış verisi alınamadı (kod " + r + ")"); Sleep(2000); continue; }
                     connected = true;
-                    status = "Tobii bağlı";
+                    SetStatus("Tobii bağlı");
                     var devs = new[] { dev };
+                    long errSince = 0; bool erring = false;
                     while (running)
                     {
                         r = apiMajor >= 4 ? wait4(1, devs) : wait3(IntPtr.Zero, 1, devs);
-                        if (r == ERR_TIMED_OUT) continue;
+                        if (r == ERR_TIMED_OUT) { erring = false; continue; }
                         if (r == NO_ERROR) r = processCallbacks(dev);
-                        if (r == ERR_CONNECTION_FAILED || r == ERR_NOT_AVAILABLE)
+                        if (r == NO_ERROR) { erring = false; continue; }
+                        if (!erring) { erring = true; errSince = Uptime.Ms; }
+                        // Bilinmeyen hata 2 sn sürüyorsa (ör. yeni sürümlerdeki sürücü hataları) kopmuş say.
+                        if (r == ERR_CONNECTION_FAILED || r == ERR_NOT_AVAILABLE || Uptime.Ms - errSince > 2000)
                         {
+                            erring = false;
+                            Program.Log("Tobii: hata kodu " + r, null);
                             connected = false;
-                            status = "Tobii bağlantısı koptu, yeniden bağlanıyor";
+                            SetStatus("Tobii bağlantısı koptu, yeniden bağlanıyor");
                             if (!Reconnect(dev)) break;
                             connected = true;
-                            status = "Tobii bağlı";
+                            SetStatus("Tobii bağlı");
                         }
-                        else if (r != NO_ERROR) { Sleep(50); }
+                        else Thread.Sleep(50);
                     }
                     gazeUnsubscribe(dev);
                 }

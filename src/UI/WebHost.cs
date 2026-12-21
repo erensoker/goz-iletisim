@@ -24,6 +24,8 @@ namespace GozIletisim.UI
         readonly Control parent;
         readonly string userData;
         WebView2 view;
+        /// <summary>Tarayıcı ya da sayfa süreci çöktü (arayüz iş parçacığında). Bu nesne artık kullanılamaz.</summary>
+        public event Action<WebHost, string> Failed;
         TaskCompletionSource<bool> navDone;
         static CoreWebView2Environment env;
 
@@ -58,6 +60,9 @@ namespace GozIletisim.UI
                 parent.Controls.Add(view);
                 await view.EnsureCoreWebView2Async(env);
                 parent.Focus();
+                // programın kendi sayfaları (TV / radyo / Kur'an oynatıcısı): https://goz.local/oynatici.html
+                try { view.CoreWebView2.SetVirtualHostNameToFolderMapping("goz.local", AppDomain.CurrentDomain.BaseDirectory, CoreWebView2HostResourceAccessKind.Allow); }
+                catch { }
                 var s = view.CoreWebView2.Settings;
                 s.AreDefaultContextMenusEnabled = false;
                 s.IsStatusBarEnabled = false;
@@ -69,8 +74,22 @@ namespace GozIletisim.UI
                     if (App == "youtube" && e.Uri.StartsWith("https://www.youtube.com/")) view.CoreWebView2.Navigate(e.Uri);
                 };
                 view.CoreWebView2.NavigationCompleted += (o, e) => navDone?.TrySetResult(e.IsSuccess);
+                view.CoreWebView2.ProcessFailed += (o, e) =>
+                {
+                    // yardımcı süreçleri (GPU, ses...) WebView2 kendisi yeniden açar
+                    bool browser = e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited;
+                    if (!browser && e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited) return;
+                    if (!Ready) return;
+                    Ready = false;
+                    if (browser) env = null;   // ortam da öldü: sıradaki açılışta yeniden kurulsun
+                    string why = e.ProcessFailedKind.ToString();
+                    navDone?.TrySetResult(false);
+                    // olayın içinde denetimi kapatmak yasak: işleyici bittikten sonra
+                    try { parent.BeginInvoke(new Action(() => Failed?.Invoke(this, why))); } catch { }
+                };
                 Ready = true;
                 await Navigate(url, 30000);
+                if (!Ready) { LastError = "tarayıcı kapandı"; return false; }   // yüklenirken çöktü
                 return true;
             }
             catch (Exception ex)
@@ -118,9 +137,17 @@ namespace GozIletisim.UI
             if (!Ready) return null;
             string raw = await view.CoreWebView2.ExecuteScriptAsync(js);
             object v = Json.Parse(raw);           // ExecuteScript sonucu JSON kodludur
-            if (v is string s && s.Length > 0 && (s[0] == '[' || s[0] == '{' || s == "null"))
+            // Betikler sonucu JSON.stringify(...) ile verir: içteki JSON'u da çöz. Eskiden yalnız liste/nesne çözülüyordu,
+            // metinler tırnaklı kalıyordu ("qr" yerine "\"qr\""): WhatsApp "Bağlı" durumu hiç algılanmıyor, açık sohbet adı
+            // tutmuyor, gönderildi kontrolü çalışmıyor, YouTube oynatıcısı hazır sanılıyordu.
+            if (v is string s)
             {
-                try { return Json.Parse(s); } catch { return s; }
+                string t = s.Trim();
+                if (t.Length > 0 && (t[0] == '"' || t[0] == '[' || t[0] == '{' || t == "null" || t == "true" || t == "false"
+                                     || char.IsDigit(t[0]) || (t[0] == '-' && t.Length > 1 && char.IsDigit(t[1]))))
+                {
+                    try { return Json.Parse(t); } catch { return s; }
+                }
             }
             return v;
         }
@@ -158,6 +185,20 @@ namespace GozIletisim.UI
         {
             if (!Ready) return;
             await Cdp("Input.insertText", new Dictionary<string, object> { { "text", text } });
+        }
+
+        /// <summary>Odaktaki yazı kutusunun tamamını seçer (sonraki yazı onun yerine geçer).</summary>
+        public async Task SelectAll()
+        {
+            if (!Ready) return;
+            foreach (var t in new[] { "keyDown", "keyUp" })
+            {
+                var a = new Dictionary<string, object> {
+                    { "type", t }, { "key", "a" }, { "code", "KeyA" }, { "modifiers", 2.0 },
+                    { "windowsVirtualKeyCode", 65.0 }, { "nativeVirtualKeyCode", 65.0 } };
+                if (t == "keyDown") a["commands"] = new List<object> { "selectAll" };
+                await Cdp("Input.dispatchKeyEvent", a);
+            }
         }
 
         public async Task PressEnter()

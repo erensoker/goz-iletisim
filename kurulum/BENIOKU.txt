@@ -1,4 +1,4 @@
-﻿GÖZ İLETİŞİM · sürüm 0.6
+﻿GÖZ İLETİŞİM · sürüm 0.10
 ========================
 
 Tobii Eye Tracker 5 ile gözle iletişim programı. Bakarak seçilir: bir butona bakınca
@@ -44,10 +44,16 @@ b) Tobii Experience'ta hastanın kalibrasyonunu yapın (gözler ekrana ~50-80 cm
 c) Programın bakış verisini okuması için Tobii'nin "Stream Engine" dosyası gerekir:
    tobii_stream_engine.dll (64 bit). Tobii'nin geliştirici sitesinden (developer.tobii.com,
    "Stream Engine") Windows için indirin; şartlarını kabul etmek size aittir.
-   Bu dosyayı programın kurulu olduğu klasöre (%LOCALAPPDATA%\GozIletisim) ya da
-   içindeki "tobii" klasörüne koyun. Program ayrıca C:\Program Files\Tobii altını da arar.
+   En kolayı: dosyayı Kur.bat'ın yanına koyup Kur.bat'ı çalıştırın, yerine kendisi kopyalar.
+   Elle de koyabilirsiniz: programın kurulu olduğu klasör (%LOCALAPPDATA%\GozIletisim) ya da
+   içindeki "tobii" klasörü. Program ayrıca C:\Program Files\Tobii altını da arar.
+   Kur.bat sonunda "Kontrol" listesi çıkar: Tobii dosyası ve Türkçe ses VAR mı YOK mu yazar.
 d) Programı açın. Üstteki gri satırda "Tobii bağlı" yazmalı. Bağlıyken fare imleci gizlenir,
    bakılan yerde küçük sarı bir nokta görünür (Ayarlar'dan kapatılabilir).
+e) Bağlanmazsa: üst satırdaki mesaj ne olduğunu söyler. Ayrıca kurulu klasördeki kayit.txt
+   dosyasına "Tobii: ..." satırları yazılır (hangi dosya yüklendi, sürümü, hata kodu).
+   Destek isterken bu satırları gönderin. Bağlantı koparsa program kendisi yeniden bağlanır;
+   o sırada fare ile kullanılabilir.
 
 Ayarlar > "Bakış kaynağı" ile seçilir:
   auto  = Tobii veri gönderiyorsa Tobii, göndermiyorsa fare (varsayılan)
@@ -70,6 +76,8 @@ Ayarlar > "Bakış kaynağı" ile seçilir:
   Gruplar klavye.json'dan değiştirilebilir.
 - Kelime önerileri klavyenin üstündedir. Hasta ne yazarsa onu öğrenir; sık kullandığı kelimeler ve
   bir kelimeden sonra genelde yazdığı kelime öne çıkar. "Kaydet" yazılanı Kayıtlı cümlelerime ekler.
+- "Temizle" yazının tamamını siler. Yazı alanı boşken aynı düğme "Geri al" olur ve son silinen
+  (ya da KONUŞ ile söylenen) yazıyı geri getirir.
 - Ayarlar butonu 2 saniye, "Programı kapat" ve "Öğrenilen kelimeleri sıfırla" 2,5 saniye
   bakış ister (yanlışlıkla seçilmesin diye).
 
@@ -80,9 +88,26 @@ Ayarlar > "Bakış kaynağı" ile seçilir:
   düzeltilir.
 - WhatsApp: ilk seferde telefonla bağlamak gerekir (bölüm 8). Sohbeti seçin, mesajlar
   büyük yazıyla açılır. "Sesli oku" son 5 mesajı okur. "Yanıt yaz" gruplu klavyeyi açar,
-  "GÖNDER" mesajı o sohbete yollar.
-- YouTube: klavyeyle aranacak şeyi yazıp "ARA". Sonuçtan videoyu seçin. Yanda Oynat/Durdur,
-  Ses +/−, 15 saniye geri/ileri sarma. Reklamlar geçilebiliyorsa otomatik geçilir.
+  "GÖNDER" mesajı o sohbete yollar. "Eski mesajlar" daha eskileri getirir; sohbetin en
+  üstündeyken yukarı bakmaya devam etmek de aynı işi yapar. WhatsApp bir kez açıldıktan
+  sonra arkada açık kalır, sonraki girişler beklemeden açılır.
+- YouTube: açılınca hesabınıza önerilen videolar kapak resimleriyle gelir ("Yenile" yenilerini
+  getirir). "Ara" ile klavyeden arayın; yazarken YouTube'un önerileri her harfte güncellenir,
+  birine bakınca hemen aranır. Video kutuları yanlışlıkla açılmasın diye 2 saniye bakış ister.
+  İzlerken yanda Oynat/Durdur, Ses +/−, 15 saniye geri/ileri sarma, "Listeye ekle".
+  "Listelerim": programda oluşturduğunuz listeler ve YouTube hesabınızdaki listeler. Listeyi
+  açıp bir videoya ya da "Tümünü oynat"a bakın; video bitince sıradaki kendiliğinden başlar.
+  Reklamlar geçilebiliyorsa otomatik geçilir.
+- Dinlen noktası: her ekranın sol üstündeki yuvarlak. 2 saniye bakınca bakış kilitlenir: ekran
+  soluklaşır, hiçbir şey seçilmez, gözünüzü istediğiniz yerde dinlendirebilirsiniz. Video ve
+  TV oynamaya devam eder. Açmak için gözünüzü bir an noktadan ayırıp yine 2 saniye bakın.
+- Notlarım: uzun yazılar için. "Yeni not" çok satırlı bir yazı alanı açar ("Yeni satır" alt
+  satıra geçer). KAYDET ile, ya da ekrandan çıkınca kendiliğinden kaydedilir. Nota bakınca
+  büyük yazıyla açılır: Sesli oku, Düzenle, Notu sil (3 saniye bakış).
+- Aktiviteler: TRT 1, TRT Haber, TRT FM, TRT Belgesel, TRT Türkü, TRT Nağme canlı yayınları.
+  Kanallar aktiviteler.json'dan değiştirilebilir.
+- Kur'an-ı Kerim: sûreyi seçin; okunur, bitince sıradaki sûreye geçer. "Okuyanı değiştir":
+  Abdülbasit Abdüssamed / Mişari Raşid el-Afasi. Önceki/Sonraki ile sûre değiştirilir.
 - "Cümle yap" (yapay zekâ açıksa): klavyede birkaç kelime yazın, örn. "su soğuk".
   Üç tam cümle önerir, birini seçince yazı alanına gelir; KONUŞ ile söylenir.
 
@@ -110,6 +135,10 @@ WhatsApp ya da YouTube sayfasına fareyle tıkladıysanız Esc ve diğer tuşlar
   haberler.json             haber kaynakları (RSS adresleri)
   yapay_zeka.json           OpenAI model ve ses ayarları (anahtar burada DEĞİL)
   webapps.json              WhatsApp/YouTube sayfa ayarları (site değişirse burası güncellenir)
+  aktiviteler.json          TV/radyo kanalları, Kur'an-ı Kerim okuyanları
+  notlar.json               Notlarım
+  oynatma_listeleri.json    programda oluşturulan YouTube listeleri
+  oynatici.html, hls.min.js TV/radyo/Kur'an oynatıcısı (hls.js: Apache 2.0, lisanslar klasöründe)
   yapay_zeka_anahtar.dat    OpenAI anahtarı, Windows kullanıcısına şifreli
   ses_onbellek\             OpenAI sesiyle üretilmiş cümleler (tekrar parasız çalınır)
   WebView2\                 WhatsApp/YouTube oturumu
@@ -140,14 +169,17 @@ boş bırakıp kaydetmek siler. Aynı ekranda:
   "Cümle seslerini hazırla": kayıtlı ve hazır cümlelerin sesini önceden indirir;
                    sonra bunlar internet olmasa da anında, doğal sesle okunur.
 OpenAI'ye ne gider: hastanın söylettiği cümleler (ses için), "Cümle yap"ta yazılan
-kelimeler, "Özetle"de haber metni. WhatsApp mesajları gönderilmez: bunlar her zaman
-Windows sesiyle, bilgisayarda okunur.
+kelimeler, "Özetle"de haber metni, WhatsApp'ta "Sesli oku" ile okunan mesajlar (0.9'dan
+beri, OpenAI sesi seçiliyse; Windows sesi seçiliyse bilgisayarda okunur), notlarda
+"Sesli oku" ile okunan not.
 Ses birkaç saniyede gelmezse, internet yoksa ya da hata olursa program aynı cümleyi hemen
 Windows sesiyle söyler. Bakıcıyı çağır alarmı hiçbir zaman internete bağlı değildir.
 Ücret: OpenAI kullanım başına ücret alır, kendi hesabınızdan çıkar. Önbellek sayesinde
 aynı cümle ikinci kez ücretsiz çalınır. Harcama limitini OpenAI hesabınızdan koyabilirsiniz.
-Not: OpenAI'nin eski ses arayüzü 6 Ocak 2027'de kapanacak; program bu yüzden yenisini
-(gerçek zamanlı ses) kullanır. Model adları yapay_zeka.json'dan değiştirilebilir.
+Not: OpenAI'nin eski ses arayüzü 6 Ocak 2027'de kapanacak. Program o güne kadar eskisini,
+kapanınca kendiliğinden yenisini (gerçek zamanlı ses) kullanır. Eski metin modelleri de 14 Ocak
+2027'de kapanıyor; 0.10 yeni modeli (gpt-6-luna) kullanır. 0.9 ve öncesinde "Cümle yap" ve
+"Özetle" o gün durur, güncelleyin. Model adları yapay_zeka.json'dan değiştirilebilir.
 
 
 8) WHATSAPP'I BAĞLAMA (bir kez)
@@ -173,5 +205,118 @@ olmayabilir" der). Öyle olursa YouTube girişsiz de çalışır.
 10) SORUN OLURSA
 ----------------
 Program hata uyarılarını kurulu klasördeki kayit.txt dosyasına yazar
-(%LOCALAPPDATA%\GozIletisim\kayit.txt). Mesaj içerikleri yazılmaz, ama sohbet adları
-geçebilir. Sorunu anlatırken bu dosyayı göndermek işi hızlandırır.
+(%LOCALAPPDATA%\GozIletisim\kayit.txt). Mesaj içerikleri ve sohbet adları yazılmaz (0.10'dan
+önceki satırlarda sohbet adı olabilir). Sorunu anlatırken bu dosyayı göndermek işi hızlandırır.
+
+
+11) 0.7 SÜRÜMÜNDE NELER DEĞİŞTİ
+-------------------------------
+- Türkçe ses: Windows'un Türkçe sesi (Tolga) kurulu olduğu halde bulunamıyor, Türkçe
+  cümleler İngilizce sesle okunuyordu. Düzeldi.
+- OpenAI sesi: Ayarlardaki ses seviyesi artık OpenAI sesine de uygulanıyor. Haber okurken
+  sonraki paragrafların sesi önceden indiriliyor, aralarda sessizlik olmuyor. İnternet
+  yokken her cümlede saniyelerce beklenmiyor, hemen Windows sesi konuşuyor.
+- Haber özeti: Geçici OpenAI hatalarında kendiliğinden yeniden deniyor. Boş yanıtta yedek
+  modele geçiyor. Haber daha yüklenmeden "Özetle"ye bakılırsa önce haberin yüklenmesini
+  bekliyor. Özet alınamazsa nedeni ekranda yazıyor. Ses indirmeleri sürerken özetin
+  sırada bekleyip "gecikti" hatası vermesi düzeldi.
+- Haberler: NTV akışları (308 yönlendirmesi yüzünden) açılmıyordu, düzeldi. Spor (NTV)
+  kaynağı yeni adresine taşındı. Metni <p> etiketinde olmayan sitelerden de metin alınıyor.
+- WhatsApp: Mesajlar WhatsApp'taki gibi balonlarla gösteriliyor (gelen solda, giden sağda
+  yeşil, gün ayraçları, saatler, grup sohbetinde gönderen adı). Açık sohbete yeni mesaj
+  gelince ekran kendiliğinden güncelleniyor. Sohbet listesindeki okunmamış sayıları da
+  güncelleniyor. Yalnız emoji içeren mesajlar artık kaybolmuyor ("(beğendi)", "(kalp)" gibi).
+- Bakış: Arka planda bir liste yenilendiğinde (sohbetler, haberler) dolmakta olan bakış
+  halkası artık sıfırlanmıyor. Ekran başlığında {waSohbet} gibi ham yazılar görünmüyor.
+
+
+12) 0.8 SÜRÜMÜNDE NELER DEĞİŞTİ
+-------------------------------
+0.8.2
+- Tobii: cihaz sürekli bilinmeyen hata verirse 2 saniye sonra yeniden bağlanır
+  (önceden "bağlı" görünüp bakış gelmeyebiliyordu). Tobii durumu kayit.txt'ye yazılır.
+- Kur.bat: yanına konan tobii_stream_engine.dll dosyasını yerine kopyalar; kurulum sonunda
+  Tobii dosyası ve Türkçe ses için kontrol listesi gösterir.
+
+0.8.1
+- Kayıtlı cümleler seçildiğinde hiç söylenmiyordu (0.6 sürümünden beri). Düzeldi.
+- "Beni yalnız bırakmayın." hazır kayıtlı cümlelerden çıkarıldı. Kur.bat bu cümleyi
+  kurulu bilgisayardaki listeden de siler; sizin eklediğiniz cümlelere dokunmaz.
+
+0.8
+Güvenlik ve alarm
+- Bakıcı çağrısı artık bilgisayarın sesi kısık ya da kapalıyken de duyulur: alarm başlayınca
+  ses açılır ve en az %80'e çıkar, alarm susunca eski düzeyine döner.
+- Dinlenme (Duraklat) ekranında sol altta "Bakıcıyı çağır" düğmesi var (uzun bakışla seçilir).
+  Sağ altta büyük saat ve tarih görünür.
+- Alarm ve Duraklat, YouTube videosunu da durdurur.
+- Windows sesine geçen eski bir cümlenin "Lütfen yanıma gelin" sözünü kesmesi düzeldi.
+
+WhatsApp ve YouTube
+- ÖNEMLİ DÜZELTME: Program sayfadan gelen yanıtları yanlış okuyordu. Bu yüzden WhatsApp
+  bağlandığı halde "Yükleniyor..." yazıyor ve 25 saniye sonra ham sayfaya atlıyordu. YouTube
+  oynatıcısının durumu da yanlış algılanıyordu. Düzeldi (gerçek sitelerde denendi).
+- YouTube'un "İzlemeye devam edilsin mi?" sorusu kendiliğinden "Evet" ile yanıtlanır;
+  video artık bu yüzden donup kalmaz.
+- Sohbet listesi kısalınca (sohbet arşivlendi vb.) boş sayfada kalınmaz.
+- Sohbet ekranında üstteki kişi şeridine bakmak artık ekranı kaydırmaz.
+
+Bakış ve ekran
+- Bakış butondan kısa süre ayrılıp geri gelince halka bir anda dolup erken seçim
+  yapıyordu. Artık seçim, halkanın görünen doluluğuna göre olur.
+- Seçim yapılınca seçilen yer kısa bir an parlar (klavyede de).
+- Ekranın üstünde saat ve tarih görünür.
+- Haber ekranında yapay zekâ özeti sarı bir kutuda, haberin üstünde gösterilir.
+- Boş liste kutuları ince kesik çerçeveyle çizilir.
+- Klavye harf grupları tek satırda ve hepsi aynı boyutta yazılır (küçük ekranda "P" harfi
+  ayrı bir tuş gibi alta düşüyordu).
+- Uzun yazı alanı zayıf bilgisayarı yormaz (bakış halkası takılmaz).
+- Haber kaynakları ekranına Önceki/Sonraki eklendi (8'den fazla kaynak eklenebilir).
+
+Dayanıklılık
+- Program beklenmedik bir hatada kapanmaz. Kapanırsa kendini yeniden başlatır (10 dakikada
+  en fazla 3 kez). Hatalar kayit.txt dosyasına yazılır.
+- Ayar dosyaları yarım kalmayacak şekilde yazılır ve bir önceki hâli .bak olarak saklanır.
+  settings.json bozulursa yedeği, o da yoksa varsayılan ayarlar kullanılır (bozuk dosya
+  settings.json.bozuk olarak saklanır). klavye.json ve yapay_zeka.json bozuksa da program açılır.
+- "Kaydet" hata verirse bu artık açıkça yazar. Cümle zaten kayıtlıysa söyler.
+- Yapay zekâ cümle önerisi: aynı anda birden çok istek gitmez. Hasta beklerken başka ekrana
+  geçtiyse öneri ekranına zorla götürülmez.
+- Kelime tahmini, virgül ve noktadan sonra da öğrenilen kelime ikililerini önerir.
+- OpenAI ses önbelleği 400 MB'ı geçince en eski kullanılanlar silinir (disk dolmaz).
+- Kur.bat: program açıkken kurulursa önce kapatmayı önerir, kopyalama başarısız olursa söyler.
+  Anahtar dosyası "openai_anahtar.txt.txt" adıyla kaydedilmişse de kabul edilir.
+- Yapay zekâ anahtarı penceresi büyütülmüş (%125/%150) ekranlarda bozuk görünmez.
+
+
+13) 0.9 SÜRÜMÜNDE NELER DEĞİŞTİ
+-------------------------------
+- Haberler: Sabah, Akşam ve Yeni Şafak eklendi; BBC Türkçe ve DW Türkçe çıkarıldı.
+- WhatsApp: "Sesli oku" artık seçili sesle (OpenAI) okuyor. "Eski mesajlar" ile daha eski
+  konuşmalar yükleniyor. WhatsApp arkada açık kalıyor (her girişte baştan yüklenmiyor),
+  sohbet açılınca mesajlar beklemeden geliyor, yeni mesajlara saniyede bir bakılıyor.
+- Sol üstte Dinlen noktası (bakış kilidi).
+- Notlarım: uzun not yazma, kaydetme, sonradan okuma ve düzenleme.
+- YouTube: önerilen videolar ana sayfası, kapak resimleri, yazarken YouTube önerileri,
+  video seçimi 2 saniye, listeler (oluşturma, ekleme, hesabın listeleri, sırayla oynatma).
+- Aktiviteler: TRT kanalları canlı. Kur'an-ı Kerim dinleme.
+
+
+14) 0.10 SÜRÜMÜNDE NELER DEĞİŞTİ
+--------------------------------
+- OpenAI: 14 Ocak 2027'de kapanacak metin modellerinin yerine yenisi (gpt-6-luna) geldi. Eski ses
+  arayüzü kapanınca program her cümlede onu denemeden doğrudan yenisini kullanır.
+- WhatsApp grupları: grup sohbetleri "Sohbet açılamadı" hatası veriyordu (grup adı yerine üye
+  listesi okunuyordu). Düzeldi.
+- WhatsApp gönderme: gönderilirken GÖNDER'e yeniden bakılırsa mesaj ikinci kez gitmez. Kutuda
+  önceki denemeden kalan yazı yeni mesaja eklenmez. Göndermeden hemen önce sohbet yeniden
+  denetlenir.
+- Bakış: Tobii bağlantısı kopunca ekranda unutulmuş fare imleci altındaki buton kendiliğinden
+  seçilebiliyordu. Artık fare ancak oynatılınca devreye girer.
+- Bilgisayar 25 günden uzun açık kalınca WhatsApp ve YouTube'un durumu yenilenmiyordu. Düzeldi.
+- Gömülü tarayıcı çökerse program kendisi yeniden açar.
+- Temizle düğmesi "Geri al" yapabiliyor.
+- Ayarlar'a "Ses seviyesi" ve "Yazı boyutu" eklendi.
+- Öğrenilen kelimeler dosyası bozulursa yedeğinden okunur.
+- kayit.txt dosyasına artık sohbet adı yazılmaz.
+- Kurulum: 0.9 zip'inde Kur.bat program klasörünü bulamıyordu. Düzeldi.

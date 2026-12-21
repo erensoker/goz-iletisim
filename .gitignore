@@ -20,6 +20,10 @@ openai_anahtar.txt
 .env
 settings.json
 ogrenilen_kelimeler.json
+notlar.json
+oynatma_listeleri.json
+*.bak
+_build/
 kayit.txt
 ses_onbellek/
 sesler/*.wav

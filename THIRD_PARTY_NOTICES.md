@@ -14,6 +14,13 @@ Lisans: **CC BY-SA 4.0** (https://creativecommons.org/licenses/by-sa/4.0/). Bu d
 Tobii AB'ye aittir. Bu repo ve sürüm zip'leri bu dosyayı **içermez**. Kullanıcı kendisi Tobii'den indirir ve Tobii'nin şartlarını kendisi kabul eder. Kod yalnızca DLL'i çalışma anında yükler ve Stream Engine'in açık C arayüzünü çağırır (tobii_api_create, tobii_device_create, tobii_gaze_point_subscribe vb.). Tobii başlık dosyaları kopyalanmamıştır.
 Kısıtlar (özet): yalnızca etkileşimli kullanım (bakış verisi kaydedilmez, aktarılmaz, analiz edilmez); tıbbi ve yüksek riskli kullanım Tobii sözleşmesince yasaktır.
 
+## hls.js (src/web/hls.min.js)
+TV ve radyo yayınlarını oynatmak için kullanılır. Kaynak: https://github.com/video-dev/hls.js
+Lisans: Apache License 2.0. Bildirim: [lisanslar/hls.js_LICENSE.txt](lisanslar/hls.js_LICENSE.txt).
+
+## Yayınlar ve Kur'an-ı Kerim sesleri (src/config/aktiviteler.json)
+Yalnızca yayın adresleri listelenir (TRT canlı yayınları, mp3quran.net); hiçbir yayın ya da ses kaydı repoda yoktur. İçerik hakları sahiplerine aittir.
+
 ## Haber kaynakları (src/config/haberler.json)
 Yalnızca RSS adresleri listelenir; haber içeriği repoda yoktur. Program haberi kullanıcının bilgisayarında, kişisel okuma için o anda indirir. Her yayıncının RSS kullanım şartları kendine aittir. Haber içeriğini kaydedip yeniden yayımlayan bir özellik eklenmemelidir.
 

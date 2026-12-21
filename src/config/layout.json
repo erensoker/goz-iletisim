@@ -67,8 +67,28 @@
       },
       {
        "label": "YouTube",
-       "goto": "yt_search",
+       "goto": "yt_home",
        "color": "#B71C1C"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Notlarım",
+       "goto": "notes_home",
+       "color": "#6D4C41"
+      },
+      {
+       "label": "Aktiviteler\n(TV, radyo)",
+       "goto": "activities",
+       "color": "#E65100"
+      },
+      {
+       "label": "Kur'an-ı\nKerim",
+       "goto": "quran",
+       "color": "#2E7D32"
       }
      ]
     },
@@ -1030,6 +1050,54 @@
      "h": 1,
      "buttons": [
       {
+       "type": "label",
+       "label": "Ses seviyesi: %{speechVolume}",
+       "w": 2.2
+      },
+      {
+       "label": "−",
+       "action": "adjust",
+       "target": "speechVolume",
+       "delta": -10,
+       "color": "#37474F"
+      },
+      {
+       "label": "+",
+       "action": "adjust",
+       "target": "speechVolume",
+       "delta": 10,
+       "color": "#37474F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Yazı boyutu: {fontScale}",
+       "w": 2.2
+      },
+      {
+       "label": "−",
+       "action": "adjust",
+       "target": "fontScale",
+       "delta": -0.1,
+       "color": "#37474F"
+      },
+      {
+       "label": "+",
+       "action": "adjust",
+       "target": "fontScale",
+       "delta": 0.1,
+       "color": "#37474F"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
        "label": "Bakış noktası:\n{showGazeDot}",
        "action": "adjust",
        "target": "showGazeDot",
@@ -1211,29 +1279,24 @@
        "list": "sources",
        "index": 1,
        "color": "#283593"
-      }
-     ]
-    },
-    {
-     "h": 1,
-     "buttons": [
+      },
       {
        "type": "item",
        "list": "sources",
        "index": 2,
        "color": "#283593"
-      },
-      {
-       "type": "item",
-       "list": "sources",
-       "index": 3,
-       "color": "#283593"
       }
      ]
     },
     {
      "h": 1,
      "buttons": [
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 3,
+       "color": "#283593"
+      },
       {
        "type": "item",
        "list": "sources",
@@ -1262,6 +1325,12 @@
        "list": "sources",
        "index": 7,
        "color": "#283593"
+      },
+      {
+       "type": "item",
+       "list": "sources",
+       "index": 8,
+       "color": "#283593"
       }
      ]
     },
@@ -1269,8 +1338,22 @@
      "h": 0.9,
      "buttons": [
       {
+       "label": "Önceki",
+       "action": "page",
+       "target": "sources",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
        "label": "Ana ekran",
        "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "sources",
+       "delta": 1,
        "color": "#37474F"
       }
      ]
@@ -1577,8 +1660,9 @@
          "color": "#2E7D32"
         },
         {
-         "label": "Yenile",
-         "action": "waMessages",
+         "label": "Eski\nmesajlar",
+         "action": "waOlder",
+         "repeat": false,
          "color": "#37474F"
         },
         {
@@ -1757,6 +1841,111 @@
    ]
   },
   {
+   "id": "yt_home",
+   "title": "YouTube · size önerilenler",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytHome",
+       "index": 0,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytHome",
+       "index": 1,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytHome",
+       "index": 2,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytHome",
+       "index": 3,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytHome",
+       "index": 4,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytHome",
+       "index": 5,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "ytHome",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Ara",
+       "goto": "yt_search",
+       "color": "#B71C1C"
+      },
+      {
+       "label": "Listelerim",
+       "action": "ytLists",
+       "color": "#8E1B1B"
+      },
+      {
+       "label": "Yenile",
+       "action": "ytHome",
+       "color": "#37474F",
+       "repeat": false
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "ytHome",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
    "id": "yt_search",
    "title": "YouTube araması",
    "keyboard": true,
@@ -1813,8 +2002,8 @@
      "h": 1,
      "buttons": [
       {
-       "label": "Ana\nekran",
-       "action": "home",
+       "label": "Geri",
+       "action": "back",
        "color": "#37474F"
       },
       {
@@ -1856,30 +2045,25 @@
        "type": "item",
        "list": "ytResults",
        "index": 0,
-       "color": "#8E1B1B"
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
       },
       {
        "type": "item",
        "list": "ytResults",
        "index": 1,
-       "color": "#8E1B1B"
-      }
-     ]
-    },
-    {
-     "h": 1,
-     "buttons": [
-      {
-       "type": "item",
-       "list": "ytResults",
-       "index": 2,
-       "color": "#8E1B1B"
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
       },
       {
        "type": "item",
        "list": "ytResults",
-       "index": 3,
-       "color": "#8E1B1B"
+       "index": 2,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
       }
      ]
     },
@@ -1889,19 +2073,31 @@
       {
        "type": "item",
        "list": "ytResults",
+       "index": 3,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytResults",
        "index": 4,
-       "color": "#8E1B1B"
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
       },
       {
        "type": "item",
        "list": "ytResults",
        "index": 5,
-       "color": "#8E1B1B"
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
       }
      ]
     },
     {
-     "h": 0.9,
+     "h": 0.8,
      "buttons": [
       {
        "label": "Önceki",
@@ -1914,6 +2110,11 @@
        "label": "Yeni arama",
        "action": "back",
        "color": "#37474F"
+      },
+      {
+       "label": "YouTube\nana sayfa",
+       "goto": "yt_home",
+       "color": "#8E1B1B"
       },
       {
        "label": "Ana ekran",
@@ -1941,14 +2142,14 @@
      "buttons": [
       {
        "type": "web",
-       "w": 3.4
+       "w": 3.2
       },
       {
        "type": "col",
-       "w": 1,
+       "w": 0.5,
        "buttons": [
         {
-         "label": "Oynat /\nDurdur",
+         "label": "Oynat / Durdur",
          "action": "yt",
          "target": "cmdToggle",
          "color": "#B71C1C",
@@ -1977,9 +2178,27 @@
          "action": "yt",
          "target": "cmdForward",
          "color": "#37474F"
+        }
+       ]
+      },
+      {
+       "type": "col",
+       "w": 0.5,
+       "buttons": [
+        {
+         "label": "Sonraki\nvideo",
+         "action": "ytNext",
+         "color": "#8E1B1B",
+         "repeat": false
         },
         {
-         "label": "Sonuçlar",
+         "label": "Listeye\nekle",
+         "action": "ytAddTo",
+         "color": "#2E7D32",
+         "repeat": false
+        },
+        {
+         "label": "Geri",
          "action": "back",
          "color": "#37474F"
         },
@@ -2020,6 +2239,1016 @@
          "action": "ytLogin",
          "color": "#8E1B1B",
          "dwell": 2
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_playlists",
+   "title": "YouTube · listelerim",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 0.4,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Programda oluşturduğunuz listeler ve YouTube hesabınızdaki listeler",
+       "textColor": "#EF9A9A"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytLists",
+       "index": 0,
+       "color": "#8E1B1B"
+      },
+      {
+       "type": "item",
+       "list": "ytLists",
+       "index": 1,
+       "color": "#8E1B1B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytLists",
+       "index": 2,
+       "color": "#8E1B1B"
+      },
+      {
+       "type": "item",
+       "list": "ytLists",
+       "index": 3,
+       "color": "#8E1B1B"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytLists",
+       "index": 4,
+       "color": "#8E1B1B"
+      },
+      {
+       "type": "item",
+       "list": "ytLists",
+       "index": 5,
+       "color": "#8E1B1B"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "ytLists",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Yeni liste",
+       "goto": "yt_newlist",
+       "color": "#2E7D32"
+      },
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "ytLists",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_list",
+   "title": "Liste · {ytListe}",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytListVideos",
+       "index": 0,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytListVideos",
+       "index": 1,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytListVideos",
+       "index": 2,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytListVideos",
+       "index": 3,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytListVideos",
+       "index": 4,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      },
+      {
+       "type": "item",
+       "list": "ytListVideos",
+       "index": 5,
+       "color": "#1E2328",
+       "dwell": 2,
+       "repeat": false
+      }
+     ]
+    },
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "ytListVideos",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Tümünü\noynat",
+       "action": "ytPlayAll",
+       "color": "#B71C1C",
+       "repeat": false
+      },
+      {
+       "label": "Listeyi\nsil",
+       "action": "ytListDelete",
+       "color": "#8E2424",
+       "dwell": 3,
+       "repeat": false
+      },
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "ytListVideos",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_addto",
+   "title": "Hangi listeye eklensin?",
+   "webApp": "youtube",
+   "rows": [
+    {
+     "h": 0.45,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "{ytVideo}",
+       "textColor": "#EF9A9A"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytAddTo",
+       "index": 0,
+       "color": "#2E7D32"
+      },
+      {
+       "type": "item",
+       "list": "ytAddTo",
+       "index": 1,
+       "color": "#2E7D32"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytAddTo",
+       "index": 2,
+       "color": "#2E7D32"
+      },
+      {
+       "type": "item",
+       "list": "ytAddTo",
+       "index": 3,
+       "color": "#2E7D32"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "ytAddTo",
+       "index": 4,
+       "color": "#2E7D32"
+      },
+      {
+       "type": "item",
+       "list": "ytAddTo",
+       "index": 5,
+       "color": "#2E7D32"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "ytAddTo",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Yeni liste",
+       "goto": "yt_newlist",
+       "color": "#2E7D32"
+      },
+      {
+       "label": "Videoya dön",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "ytAddTo",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "yt_newlist",
+   "title": "Yeni liste adı",
+   "keyboard": true,
+   "textBuffer": "ytlist",
+   "rows": [
+    {
+     "h": 0.45,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Yeni listenin adını yazın",
+       "textColor": "#EF9A9A"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "textbar"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "type": "predict",
+       "index": 0,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 1,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 2,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 3,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 4,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 3.2,
+     "buttons": [
+      {
+       "type": "keypad",
+       "color": "#4527A0"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Geri",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Temizle",
+       "action": "clear",
+       "color": "#5D4037"
+      },
+      {
+       "label": "Sil",
+       "action": "backspace",
+       "color": "#6D4C41"
+      },
+      {
+       "label": "BOŞLUK",
+       "action": "space",
+       "color": "#3D5A80",
+       "w": 1.5
+      },
+      {
+       "label": "OLUŞTUR",
+       "action": "ytListCreate",
+       "color": "#2E7D32",
+       "w": 1.4,
+       "repeat": false
+      }
+     ]
+    }
+   ],
+   "webApp": "youtube"
+  },
+  {
+   "id": "notes_home",
+   "title": "Notlarım",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "notes",
+       "index": 0,
+       "color": "#4E342E"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "notes",
+       "index": 1,
+       "color": "#4E342E"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "notes",
+       "index": 2,
+       "color": "#4E342E"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "notes",
+       "index": 3,
+       "color": "#4E342E"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "notes",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Yeni not",
+       "action": "noteNew",
+       "color": "#2E7D32",
+       "w": 1.3
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "notes",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "note_view",
+   "title": "Not · {notTarih}",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "reader",
+       "w": 3.2
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Sesli oku",
+         "action": "readAloud",
+         "color": "#2E7D32"
+        },
+        {
+         "label": "Sustur",
+         "action": "stopSpeech",
+         "color": "#37474F"
+        },
+        {
+         "label": "Düzenle",
+         "action": "noteEdit",
+         "color": "#6D4C41"
+        },
+        {
+         "label": "Yukarı",
+         "action": "scroll",
+         "delta": -0.8,
+         "color": "#37474F"
+        },
+        {
+         "label": "Aşağı",
+         "action": "scroll",
+         "delta": 0.8,
+         "color": "#37474F"
+        },
+        {
+         "label": "Notu sil",
+         "action": "noteDelete",
+         "color": "#8E2424",
+         "dwell": 3,
+         "repeat": false
+        },
+        {
+         "label": "Notlar",
+         "action": "back",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ana ekran",
+         "action": "home",
+         "color": "#37474F"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "note_edit",
+   "title": "Not yaz",
+   "keyboard": true,
+   "textBuffer": "note",
+   "rows": [
+    {
+     "h": 2.0,
+     "buttons": [
+      {
+       "type": "textarea"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "type": "predict",
+       "index": 0,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 1,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 2,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 3,
+       "color": "#00695C"
+      },
+      {
+       "type": "predict",
+       "index": 4,
+       "color": "#00695C"
+      }
+     ]
+    },
+    {
+     "h": 3.0,
+     "buttons": [
+      {
+       "type": "keypad",
+       "color": "#4527A0"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Notlar",
+       "action": "back",
+       "color": "#37474F"
+      },
+      {
+       "label": "Temizle",
+       "action": "clear",
+       "color": "#5D4037",
+       "dwell": 2.5,
+       "repeat": false
+      },
+      {
+       "label": "Sil",
+       "action": "backspace",
+       "color": "#6D4C41"
+      },
+      {
+       "label": "BOŞLUK",
+       "action": "space",
+       "color": "#3D5A80",
+       "w": 1.5
+      },
+      {
+       "label": "Yeni\nsatır",
+       "action": "key",
+       "target": "\n",
+       "color": "#3D5A80",
+       "repeat": false
+      },
+      {
+       "label": "KAYDET",
+       "action": "noteSave",
+       "color": "#2E7D32",
+       "w": 1.4,
+       "repeat": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "activities",
+   "title": "Aktiviteler",
+   "rows": [
+    {
+     "h": 0.4,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Ne izlemek ya da dinlemek istersiniz?"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "channels",
+       "index": 0,
+       "color": "#E65100"
+      },
+      {
+       "type": "item",
+       "list": "channels",
+       "index": 1,
+       "color": "#E65100"
+      },
+      {
+       "type": "item",
+       "list": "channels",
+       "index": 2,
+       "color": "#E65100"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "channels",
+       "index": 3,
+       "color": "#E65100"
+      },
+      {
+       "type": "item",
+       "list": "channels",
+       "index": 4,
+       "color": "#E65100"
+      },
+      {
+       "type": "item",
+       "list": "channels",
+       "index": 5,
+       "color": "#E65100"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "label": "Kur'an-ı Kerim",
+       "goto": "quran",
+       "color": "#2E7D32"
+      },
+      {
+       "label": "YouTube",
+       "goto": "yt_home",
+       "color": "#B71C1C"
+      },
+      {
+       "label": "Haberler",
+       "goto": "news_sources",
+       "color": "#283593"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "channels",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "channels",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quran",
+   "title": "Kur'an-ı Kerim",
+   "rows": [
+    {
+     "h": 0.8,
+     "buttons": [
+      {
+       "type": "label",
+       "label": "Okuyan: {kari}\nSeçilen sûreden başlar, sırayla devam eder",
+       "w": 2.6
+      },
+      {
+       "label": "Okuyanı\ndeğiştir",
+       "action": "quranReciter",
+       "color": "#37474F",
+       "repeat": false,
+       "w": 1.4
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 0,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 1,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 2,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 3,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 4,
+       "color": "#1B5E20"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 5,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 6,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 7,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 8,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 9,
+       "color": "#1B5E20"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 10,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 11,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 12,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 13,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 14,
+       "color": "#1B5E20"
+      }
+     ]
+    },
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 15,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 16,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 17,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 18,
+       "color": "#1B5E20"
+      },
+      {
+       "type": "item",
+       "list": "surahs",
+       "index": 19,
+       "color": "#1B5E20"
+      }
+     ]
+    },
+    {
+     "h": 0.9,
+     "buttons": [
+      {
+       "label": "Önceki",
+       "action": "page",
+       "target": "surahs",
+       "delta": -1,
+       "color": "#37474F"
+      },
+      {
+       "label": "Yâsîn-i Şerîf",
+       "action": "quranPlay",
+       "target": "36",
+       "color": "#2E7D32"
+      },
+      {
+       "label": "Ana ekran",
+       "action": "home",
+       "color": "#37474F"
+      },
+      {
+       "label": "Sonraki",
+       "action": "page",
+       "target": "surahs",
+       "delta": 1,
+       "color": "#37474F"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "media_watch",
+   "title": "{medya}",
+   "webApp": "media",
+   "rows": [
+    {
+     "h": 1,
+     "buttons": [
+      {
+       "type": "web",
+       "w": 3.4
+      },
+      {
+       "type": "col",
+       "w": 1,
+       "buttons": [
+        {
+         "label": "Oynat / Durdur",
+         "action": "media",
+         "target": "toggle",
+         "color": "#E65100",
+         "repeat": false
+        },
+        {
+         "label": "Ses +",
+         "action": "media",
+         "target": "volUp",
+         "color": "#37474F"
+        },
+        {
+         "label": "Ses −",
+         "action": "media",
+         "target": "volDown",
+         "color": "#37474F"
+        },
+        {
+         "label": "Önceki",
+         "action": "media",
+         "target": "prev",
+         "repeat": false,
+         "color": "#37474F"
+        },
+        {
+         "label": "Sonraki",
+         "action": "media",
+         "target": "next",
+         "repeat": false,
+         "color": "#37474F"
+        },
+        {
+         "label": "Geri",
+         "action": "back",
+         "color": "#37474F"
         },
         {
          "label": "Ana ekran",

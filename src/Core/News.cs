@@ -39,7 +39,7 @@ namespace GozIletisim.Core
         public static async Task<List<NewsItem>> FetchFeed(string url)
         {
             using (var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(20)))
-            using (var resp = await Net.Client.GetAsync(url, cts.Token).ConfigureAwait(false))
+            using (var resp = await Net.Get(url, cts.Token).ConfigureAwait(false))
             {
                 resp.EnsureSuccessStatusCode();
                 return ParseFeed(await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false));
@@ -103,7 +103,7 @@ namespace GozIletisim.Core
         public static async Task<List<string>> FetchArticle(string url)
         {
             using (var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(20)))
-            using (var resp = await Net.Client.GetAsync(url, cts.Token).ConfigureAwait(false))
+            using (var resp = await Net.Get(url, cts.Token).ConfigureAwait(false))
             {
                 resp.EnsureSuccessStatusCode();
                 var bytes = await resp.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
@@ -131,45 +131,137 @@ namespace GozIletisim.Core
         /// <summary>Haber sayfasından okunacak paragrafları çıkarır (menü, reklam vb. atılır).</summary>
         public static List<string> ExtractParagraphs(string html)
         {
+            const RegexOptions O = RegexOptions.Singleline | RegexOptions.IgnoreCase;
             string body = html;
-            var art = Regex.Match(html, @"<article[^>]*>(.*?)</article>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            var art = Regex.Match(html, @"<article[^>]*>(.*?)</article>", O);
             if (art.Success && Regex.Matches(art.Groups[1].Value, "<p[ >]", RegexOptions.IgnoreCase).Count >= 2) body = art.Groups[1].Value;
-            body = Regex.Replace(body, @"<(script|style|nav|footer|header|aside|figure|form)[^>]*>.*?</\1>", " ", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+            body = Regex.Replace(body, @"<(script|style|nav|footer|header|aside|figure|form|noscript)[^>]*>.*?</\1>", " ", O);
+            var paras = Paragraphs(body, 40);
+            if (paras.Count < 2) paras = Paragraphs(Regex.Replace(html, @"<(script|style|nav|footer|header|aside|form|noscript)[^>]*>.*?</\1>", " ", O), 30);
+
+            // Birçok haber sitesi metni <p> yerine sayfaya gömülü JSON-LD "articleBody" alanında verir.
+            if (paras.Sum(p => p.Length) < 400)
+            {
+                string ld = ArticleBodyFromJsonLd(html);
+                if (ld != null && ld.Length > paras.Sum(p => p.Length)) paras = SplitText(ld);
+            }
+            // son çare: sayfanın kendi açıklaması
+            if (paras.Count == 0)
+            {
+                var m = Regex.Match(html, @"<meta[^>]+(?:property|name)\s*=\s*[""'](?:og:description|description)[""'][^>]*content\s*=\s*[""']([^""']+)", RegexOptions.IgnoreCase);
+                if (m.Success) { string t = Clean(m.Groups[1].Value); if (t.Length >= 40) paras.Add(t); }
+            }
+            return paras;
+        }
+
+        static List<string> Paragraphs(string body, int minLen)
+        {
             var paras = new List<string>();
             foreach (Match m in Regex.Matches(body, @"<p[^>]*>(.*?)</p>", RegexOptions.Singleline | RegexOptions.IgnoreCase))
             {
                 string t = Clean(m.Groups[1].Value);
-                if (t.Length < 40) continue;
+                if (t.Length < minLen) continue;
                 string low = t.ToLowerInvariant();
                 if (Junk.Any(j => low.Contains(j))) continue;
-                if (paras.Count > 0 && paras[paras.Count - 1] == t) continue;
+                if (paras.Contains(t)) continue;
                 paras.Add(t);
                 if (paras.Count >= 60) break;
             }
             return paras;
+        }
+
+        /// <summary>&lt;script type="application/ld+json"&gt; içindeki en uzun "articleBody".</summary>
+        static string ArticleBodyFromJsonLd(string html)
+        {
+            string best = null;
+            foreach (Match m in Regex.Matches(html, @"<script[^>]+application/ld\+json[^>]*>(.*?)</script>", RegexOptions.Singleline | RegexOptions.IgnoreCase))
+            {
+                object root;
+                try { root = Json.Parse(m.Groups[1].Value.Trim()); } catch { continue; }
+                foreach (var s in FindKey(root, "articleBody", 0))
+                {
+                    string t = Clean(s);
+                    if (best == null || t.Length > best.Length) best = t;
+                }
+            }
+            return best;
+        }
+
+        static IEnumerable<string> FindKey(object o, string key, int depth)
+        {
+            if (depth > 8) yield break;
+            if (o is Dictionary<string, object> d)
+            {
+                foreach (var kv in d)
+                {
+                    if (string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase) && kv.Value is string s) yield return s;
+                    else foreach (var x in FindKey(kv.Value, key, depth + 1)) yield return x;
+                }
+            }
+            else if (o is List<object> l)
+                foreach (var it in l) foreach (var x in FindKey(it, key, depth + 1)) yield return x;
+        }
+
+        /// <summary>Paragrafsız uzun metni okunabilir parçalara (3-4 cümle) böler.</summary>
+        static List<string> SplitText(string t)
+        {
+            var parts = new List<string>();
+            var sentences = Regex.Split(t, @"(?<=[.!?…])\s+(?=[A-ZÇĞİÖŞÜ0-9""“])");
+            var sb = new StringBuilder();
+            foreach (var s in sentences)
+            {
+                sb.Append(s).Append(' ');
+                if (sb.Length > 320) { parts.Add(sb.ToString().Trim()); sb.Clear(); }
+                if (parts.Count >= 60) break;
+            }
+            if (sb.Length > 0 && parts.Count < 60) parts.Add(sb.ToString().Trim());
+            return parts.Where(p => p.Length > 0).ToList();
         }
     }
 
     /// <summary>Tek, paylaşılan HTTP istemcisi (TLS 1.2 açık).</summary>
     public static class Net
     {
-        static HttpClient client;
-        public static HttpClient Client
+        static readonly Lazy<HttpClient> client = new Lazy<HttpClient>(Create, true);   // iş parçacığı güvenli, tek örnek
+        public static HttpClient Client => client.Value;
+
+        /// <summary>GET; .NET Framework'ün kendisi izlemediği 308 (kalıcı) yönlendirmeleri de izler (NTV akışları böyle).</summary>
+        public static async Task<HttpResponseMessage> Get(string url, System.Threading.CancellationToken ct)
         {
-            get
+            var uri = new Uri(url);
+            for (int hop = 0; ; hop++)
             {
-                if (client == null)
+                var resp = await Client.GetAsync(uri, ct).ConfigureAwait(false);
+                int code = (int)resp.StatusCode;
+                if ((code == 307 || code == 308 || code == 301 || code == 302) && hop < 5 && resp.Headers.Location != null)
                 {
-                    try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; }
-                    catch { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
-                    var h = new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate };
-                    // Süre sınırını her çağrı kendi CancellationToken'ı ile koyar (haber 20 sn, yapay zekâ 45-60 sn).
-                    // Burada 20 sn olunca uzun haber özetleri hep "gecikti" diye kesiliyordu.
-                    client = new HttpClient(h) { Timeout = TimeSpan.FromSeconds(120) };
-                    client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) GozIletisim/0.6");
+                    var next = resp.Headers.Location.IsAbsoluteUri ? resp.Headers.Location : new Uri(uri, resp.Headers.Location);
+                    resp.Dispose();
+                    uri = next;
+                    continue;
                 }
-                return client;
+                return resp;
             }
+        }
+
+        static HttpClient Create()
+        {
+            try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12 | (SecurityProtocolType)12288; }
+            catch { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; }
+            // .NET Framework aynı sunucuya varsayılan olarak yalnız 2 bağlantı açar: ses indirmeleri sürerken
+            // özet / cümle isteği sırada bekleyip "gecikti" hatasına düşüyordu.
+            if (ServicePointManager.DefaultConnectionLimit < 16) ServicePointManager.DefaultConnectionLimit = 16;
+            // POST'ta "100-continue" beklemesi her istek başına ~350 ms boşa gider
+            ServicePointManager.Expect100Continue = false;
+            // uzun açık kalan bağlantılar internet değişince (modem yeniden başlayınca) ölü kalmasın
+            try { ServicePointManager.FindServicePoint(new Uri("https://api.openai.com/")).ConnectionLeaseTimeout = 120000; } catch { }
+            ServicePointManager.DnsRefreshTimeout = 120000;
+            var h = new HttpClientHandler { AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate };
+            // Süre sınırını her çağrı kendi CancellationToken'ı ile koyar (haber 20 sn, yapay zekâ 45-60 sn).
+            var c = new HttpClient(h) { Timeout = TimeSpan.FromSeconds(120) };
+            c.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 GozIletisim");
+            c.DefaultRequestHeaders.AcceptLanguage.ParseAdd("tr-TR,tr;q=0.9,en;q=0.5");
+            return c;
         }
     }
 }

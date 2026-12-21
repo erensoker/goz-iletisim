@@ -28,16 +28,20 @@ namespace GozIletisim.Core
         public string OpenAiVoice = "";       // boşsa yapay_zeka.json'daki varsayılan
         public bool AiEnabled = false;        // yapay zekâ (ChatGPT) özellikleri
         public string KeyboardLayout = "alfabetik";
-
-        static readonly string[] Keys = {
-            "dwellMs","keyboardDwellMs","cooldownMs","graceMs","snapMarginPx","smoothMinCutoff","smoothBeta",
-            "showGazeDot","gazeSource","speechRate","speechVolume","voiceName","alarmSeconds","fontScale","topMost","ttsProvider","openAiVoice","aiEnabled","keyboardLayout" };
+        public string QuranReciter = "";      // boşsa aktiviteler.json'daki ilk okuyan
 
         public static Settings Load(string path)
         {
             var s = new Settings();
-            if (!File.Exists(path)) { s.Save(path); return s; }
-            var d = Json.Parse(File.ReadAllText(path)) as Dictionary<string, object>;
+            if (!File.Exists(path) && !File.Exists(path + ".bak")) { s.Save(path); return s; }
+            // bozuksa (yarım yazılmış, elle hatalı düzenlenmiş) yedeğe, o da yoksa varsayılanlara dön: program her durumda açılsın
+            var d = Files.ReadWithBackup(path, t => Json.Parse(t) as Dictionary<string, object>);
+            if (d == null)
+            {
+                try { if (File.Exists(path)) File.Copy(path, path + ".bozuk", true); } catch { }
+                s.Save(path);
+                return s;
+            }
             s.DwellMs = (int)d.Num("dwellMs", s.DwellMs);
             s.KeyboardDwellMs = (int)d.Num("keyboardDwellMs", s.KeyboardDwellMs);
             s.CooldownMs = (int)d.Num("cooldownMs", s.CooldownMs);
@@ -57,6 +61,7 @@ namespace GozIletisim.Core
             s.OpenAiVoice = d.Str("openAiVoice", s.OpenAiVoice);
             s.AiEnabled = d.Bool("aiEnabled", s.AiEnabled);
             s.KeyboardLayout = d.Str("keyboardLayout", s.KeyboardLayout);
+            s.QuranReciter = d.Str("quranReciter", s.QuranReciter);
             s.Clamp();
             return s;
         }
@@ -66,9 +71,16 @@ namespace GozIletisim.Core
             DwellMs = Math.Max(300, Math.Min(4000, DwellMs));
             KeyboardDwellMs = Math.Max(300, Math.Min(4000, KeyboardDwellMs));
             SpeechRate = Math.Max(-10, Math.Min(10, SpeechRate));
-            SpeechVolume = Math.Max(0, Math.Min(100, SpeechVolume));
+            SpeechVolume = Math.Max(10, Math.Min(100, SpeechVolume));
             SnapMarginPx = Math.Max(0, Math.Min(200, SnapMarginPx));
             FontScale = Math.Max(0.5, Math.Min(2.0, FontScale));
+            CooldownMs = Math.Max(0, Math.Min(5000, CooldownMs));
+            GraceMs = Math.Max(0, Math.Min(2000, GraceMs));
+            AlarmSeconds = Math.Max(10, Math.Min(3600, AlarmSeconds));   // 0 olursa alarm hemen susardı
+            if (SmoothMinCutoff <= 0 || double.IsNaN(SmoothMinCutoff)) SmoothMinCutoff = 0.8;
+            if (SmoothBeta < 0 || double.IsNaN(SmoothBeta)) SmoothBeta = 0.01;
+            if (GazeSource != "auto" && GazeSource != "tobii" && GazeSource != "mouse") GazeSource = "auto";
+            if (TtsProvider != "windows" && TtsProvider != "openai") TtsProvider = "windows";
         }
 
         public Dictionary<string, object> ToDict() => new Dictionary<string, object> {
@@ -77,11 +89,12 @@ namespace GozIletisim.Core
             {"smoothBeta", SmoothBeta}, {"showGazeDot", ShowGazeDot}, {"gazeSource", GazeSource},
             {"speechRate", (double)SpeechRate}, {"speechVolume", (double)SpeechVolume}, {"voiceName", VoiceName},
             {"alarmSeconds", (double)AlarmSeconds}, {"fontScale", FontScale}, {"topMost", TopMost},
-            {"ttsProvider", TtsProvider}, {"openAiVoice", OpenAiVoice}, {"aiEnabled", AiEnabled}, {"keyboardLayout", KeyboardLayout} };
+            {"ttsProvider", TtsProvider}, {"openAiVoice", OpenAiVoice}, {"aiEnabled", AiEnabled}, {"keyboardLayout", KeyboardLayout},
+            {"quranReciter", QuranReciter} };
 
         public void Save(string path)
         {
-            try { File.WriteAllText(path, Json.Write(ToDict()) + "\n"); } catch { /* yazılamazsa sessizce devam */ }
+            try { Files.WriteAtomic(path, Json.Write(ToDict()) + "\n"); } catch { /* yazılamazsa sessizce devam */ }
         }
 
         /// <summary>Etiketlerdeki {dwellMs} gibi yer tutucular için değer.</summary>
@@ -162,9 +175,10 @@ namespace GozIletisim.Core
         // çalışma anında hesaplanır
         public RectangleF Rect;
         public bool Enabled = true;
+        public string Thumb;            // liste öğesinin kapak resmi (YouTube video kimliği)
 
         public bool IsTarget => Enabled && Type != "textbar" && Type != "label" && Type != "message" && Type != "spacer" && Type != "canvas"
-                                && Type != "col" && Type != "keypad" && Type != "reader" && Type != "web";
+                                && Type != "col" && Type != "keypad" && Type != "reader" && Type != "web" && Type != "textarea";
 
         public static Btn FromDict(Dictionary<string, object> d)
         {
@@ -217,6 +231,7 @@ namespace GozIletisim.Core
             {
                 if (b.Type == "predict") b.Action = "predict";
                 else if (b.Type == "item") b.Action = "item";
+                else if (b.Type == "saved") b.Action = "saved";   // eksikti: kayıtlı cümleler seçilince hiç söylenmiyordu
                 else if (d.ContainsKey("goto")) b.Action = "goto";
                 else if (d.ContainsKey("key")) b.Action = "key";
                 else if (b.Speak != null) b.Action = "speak";

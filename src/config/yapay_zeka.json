@@ -2,12 +2,12 @@
 // şifreli olarak saklanır. Model adları OpenAI değiştirdikçe buradan güncellenebilir.
 {
   "chatUrl": "https://api.openai.com/v1/chat/completions",
-  // hızlı ve düşünme süresi olmayan model (cümle önerisi ve özet birkaç saniyede gelsin)
-  "chatModel": "gpt-4.1-mini",
-  // yalnız gpt-5 gibi düşünen modellerde, ör. "low"; boş = gönderme
-  "chatReasoningEffort": "",
+  // hızlı ve ucuz model. (gpt-4.1-mini ve gpt-4o-mini 14 Ocak 2027'de kapanıyor, önerilen yerine geçen: gpt-6-luna)
+  "chatModel": "gpt-6-luna",
+  // "none" = düşünmeden hemen yanıtla (cümle önerisi beklemesin); boş = gönderme
+  "chatReasoningEffort": "none",
   // ana model bulunamazsa denenecek model
-  "chatFallbackModel": "gpt-4o-mini",
+  "chatFallbackModel": "gpt-6.1-terra",
 
   // Doğal ses: "auto" = önce /v1/audio/speech (6 Ocak 2027'ye kadar), olmazsa realtime; ya da yalnız "speech" / "realtime"
   "ttsApi": "auto",

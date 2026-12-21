@@ -1,13 +1,14 @@
 // Haber kaynakları. Kapatmak için "enabled": false yazın; yeni RSS adresi ekleyebilirsiniz.
 {
   "sources": [
-    { "name": "BBC Türkçe", "url": "https://feeds.bbci.co.uk/turkce/rss.xml" },
-    { "name": "NTV", "url": "https://www.ntv.com.tr/gundem.rss" },
+    { "name": "Sabah", "url": "https://www.sabah.com.tr/rss/anasayfa.xml" },
+    { "name": "Akşam", "url": "https://www.aksam.com.tr/rss/rss.asp" },
+    { "name": "Yeni Şafak", "url": "https://www.yenisafak.com/rss" },
     { "name": "TRT Haber", "url": "https://www.trthaber.com/sondakika.rss" },
-    { "name": "Hürriyet", "url": "https://www.hurriyet.com.tr/rss/anasayfa" },
     { "name": "Anadolu Ajansı", "url": "https://www.aa.com.tr/tr/rss/default?cat=guncel" },
+    { "name": "NTV", "url": "https://www.ntv.com.tr/gundem.rss" },
+    { "name": "Hürriyet", "url": "https://www.hurriyet.com.tr/rss/anasayfa" },
     { "name": "CNN Türk", "url": "https://www.cnnturk.com/feed/rss/all/news" },
-    { "name": "DW Türkçe", "url": "https://rss.dw.com/rdf/rss-tur-all" },
-    { "name": "Spor (NTV)", "url": "https://www.ntv.com.tr/spor.rss" }
+    { "name": "Spor (NTV)", "url": "https://www.ntv.com.tr/sporskor.rss" }
   ]
 }

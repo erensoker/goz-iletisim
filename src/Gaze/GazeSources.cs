@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using GozIletisim.Core;
 
 namespace GozIletisim.Gaze
 {
@@ -16,16 +17,21 @@ namespace GozIletisim.Gaze
     /// böylece fare bir tuşun üstünde unutulursa tekrar tekrar seçim yapılmaz.</summary>
     public class MouseGazeSource : IGazeSource
     {
-        Point last; int lastMoveTick = Environment.TickCount;
+        const int IdleMs = 10000;
+        Point last = Cursor.Position; long lastMoveTick = -IdleMs - 1;   // fare oynatılana kadar seçim yapmaz
+
+        /// <summary>Göz izleyici çalışırken çağrılır: imlecin yerini "duruyor" diye not eder. Böylece bağlantı kopunca
+        /// ekranda unutulmuş (gizli) imleç altındaki butonu kendiliğinden seçmez, ancak biri fareyi oynatırsa devreye girer.</summary>
+        public void Park() { last = Cursor.Position; lastMoveTick = Uptime.Ms - IdleMs - 1; }
 
         public PointF? Current
         {
             get
             {
                 var p = Cursor.Position;
-                int now = Environment.TickCount;
+                long now = Uptime.Ms;
                 if (p != last) { last = p; lastMoveTick = now; }
-                if (now - lastMoveTick > 10000) return null;
+                if (now - lastMoveTick > IdleMs) return null;
                 return new PointF(p.X, p.Y);
             }
         }
@@ -44,7 +50,15 @@ namespace GozIletisim.Gaze
         public AutoGazeSource(TobiiGazeSource t) { tobii = t; }
 
         public bool IsEyeTracker => tobii.Connected;
-        public PointF? Current => tobii.Connected ? tobii.Current : mouse.Current;
+        public PointF? Current
+        {
+            get
+            {
+                if (!tobii.Connected) return mouse.Current;
+                mouse.Park();
+                return tobii.Current;
+            }
+        }
         public string Status => tobii.Connected ? tobii.Status : tobii.Status + " · fare kullanılıyor";
         public void Dispose() { tobii.Dispose(); }
     }

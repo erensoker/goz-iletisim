@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Oynatıcı</title>
+<!-- Göz İletişim: canlı TV/radyo (HLS) ve Kur'an-ı Kerim oynatıcısı. Program bu sayfayı window.goz ile yönetir. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #eee; font-family: "Segoe UI", sans-serif; overflow: hidden; }
+  video { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  #info { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          text-align: center; pointer-events: none; padding: 4vh; box-sizing: border-box; }
+  #title { font-size: 8vh; font-weight: 700; text-shadow: 0 0 2vh #000; }
+  #sub { font-size: 4.2vh; color: #bbb; margin-top: 2vh; text-shadow: 0 0 2vh #000; }
+  #state { font-size: 3.6vh; color: #ffd23f; margin-top: 3vh; min-height: 4vh; text-shadow: 0 0 2vh #000; }
+  #vol { position: fixed; right: 3vh; top: 3vh; font-size: 4vh; background: rgba(0,0,0,.7); padding: 1vh 2.4vh; border-radius: 1.2vh; display: none; }
+  body.audio #info { background: radial-gradient(circle at 50% 40%, #233 0%, #000 75%); }
+  body.video #info.hide { opacity: 0; transition: opacity 1.2s; }
+</style>
+<script src="hls.min.js"></script>
+</head>
+<body class="audio">
+<video id="v" playsinline></video>
+<div id="info"><div id="title"></div><div id="sub"></div><div id="state"></div></div>
+<div id="vol"></div>
+<script>
+(function () {
+  const v = document.getElementById('v'), info = document.getElementById('info');
+  const $t = document.getElementById('title'), $s = document.getElementById('sub'), $st = document.getElementById('state'), $vol = document.getElementById('vol');
+  let hls = null, list = [], idx = 0, audio = true, err = '', hideTimer = 0, volTimer = 0, retry = 0;
+
+  function setState(s) { $st.textContent = s || ''; }
+  function showInfo(keep) {
+    info.classList.remove('hide');
+    clearTimeout(hideTimer);
+    if (!audio && !keep) hideTimer = setTimeout(() => info.classList.add('hide'), 4000);
+  }
+  function stopAll() {
+    try { if (hls) { hls.destroy(); } } catch (e) {}
+    hls = null;
+    v.pause(); v.removeAttribute('src'); v.load();
+  }
+  function load(url) {
+    stopAll(); err = ''; retry = 0;
+    setState('Yükleniyor...');
+    const isHls = /\.m3u8(\?|$)/i.test(url);
+    if (isHls && window.Hls && Hls.isSupported()) {
+      // görüntü kalitesi oynatıcının boyutuna göre (1440p yayını küçük pencerede indirip interneti yormasın)
+      hls = new Hls({ liveSyncDurationCount: 3, maxBufferLength: 30, capLevelToPlayerSize: true });
+      hls.on(Hls.Events.ERROR, (ev, d) => {
+        if (!d.fatal) return;
+        err = d.type + ':' + d.details;
+        if (d.type === Hls.ErrorTypes.NETWORK_ERROR && retry++ < 20) { setState('Bağlantı sorunu, yeniden deneniyor...'); setTimeout(() => { try { hls.startLoad(); } catch (e) {} }, 3000); }
+        else if (d.type === Hls.ErrorTypes.MEDIA_ERROR && retry++ < 5) { hls.recoverMediaError(); }
+        else setState('Yayın açılamadı');
+      });
+      hls.loadSource(url);
+      hls.attachMedia(v);
+    } else {
+      v.src = url;
+    }
+    v.play().catch(e => { err = String(e); });
+  }
+  function playIdx() {
+    const it = list[idx];
+    if (!it) return;
+    document.body.className = audio ? 'audio' : 'video';
+    $t.textContent = it.title || '';
+    $s.textContent = it.sub || '';
+    showInfo(false);
+    load(it.url);
+  }
+  v.addEventListener('playing', () => { setState(''); retry = 0; showInfo(false); });
+  v.addEventListener('waiting', () => setState('Yükleniyor...'));
+  v.addEventListener('pause', () => { if (!v.ended && v.currentSrc) { setState('Durduruldu'); showInfo(true); } });
+  v.addEventListener('error', () => { err = 'media'; setState('Yayın açılamadı'); });
+  v.addEventListener('ended', () => {
+    if (idx < list.length - 1) { idx++; playIdx(); }
+    else { setState('Bitti'); showInfo(true); }
+  });
+  function flashVol() {
+    $vol.textContent = 'Ses: %' + Math.round(v.volume * 100);
+    $vol.style.display = 'block';
+    clearTimeout(volTimer);
+    volTimer = setTimeout(() => $vol.style.display = 'none', 1500);
+  }
+  window.goz = {
+    play(o) { list = o.items || []; idx = Math.max(0, Math.min(o.index || 0, list.length - 1)); audio = !!o.audio;
+              if (typeof o.volume === 'number') v.volume = o.volume; playIdx(); return 'ok'; },
+    toggle() { if (v.paused) { v.play().catch(e => err = String(e)); return 'playing'; } v.pause(); return 'paused'; },
+    pause() { v.pause(); return 'paused'; },
+    vol(d) { v.muted = false; v.volume = Math.max(0, Math.min(1, Math.round((v.volume + d) * 10) / 10)); flashVol(); return Math.round(v.volume * 100); },
+    next() { if (idx < list.length - 1) { idx++; playIdx(); } return idx; },
+    prev() { if (idx > 0) { idx--; playIdx(); } return idx; },
+    state() { const it = list[idx] || {}; return { paused: v.paused, index: idx, count: list.length, title: it.title || '', err: err, time: v.currentTime || 0 }; },
+    stop() { stopAll(); return 'ok'; }
+  };
+})();
+</script>
+</body>
+</html>

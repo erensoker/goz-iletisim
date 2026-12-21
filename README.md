@@ -16,8 +16,11 @@ Bir butona bakınca etrafında bir halka dolar; halka dolunca seçim yapılır v
 - **İhtiyaçlar:** "Su istiyorum", "Pozisyonumu değiştirin", "Balgamım var, aspirasyon lazım" gibi hazır cümleler.
 - **Ağrı haritası:** vücutta yeri (ön/arka) → ne hissettiğini (ağrı, kaşıntı, uyuşma…) → şiddetini seç; "Sol omzumda çok kaşıntı var." diye söyler.
 - **Gruplu Türkçe klavye:** önce harf grubu, sonra harf. Kişinin kendi kelimelerini öğrenen kelime tahmini.
+- **Dinlen noktası:** sol üstteki noktaya bakınca bakış kilitlenir; göz ekranda serbestçe gezinir, hiçbir şey seçilmez.
 - **Kayıtlı cümleler** ve her ekranın üstünde kalan son cümle + "Tekrar söyle".
 - **Haberler:** RSS kaynaklarından haber okuma, bakışla kaydırma.
+- **Notlarım:** uzun yazı yazma, kendiliğinden kaydetme, sonradan okuma ve düzenleme.
+- **Aktiviteler:** TRT televizyon ve radyo yayınları, Kur'an-ı Kerim dinleme.
 - **WhatsApp ve YouTube** program içinden (deneysel, aşağıdaki uyarıya bakın).
 - **İsteğe bağlı OpenAI:** daha doğal ses, kelimelerden "Cümle yap", haberde "Özetle". Anahtar olmadan program tam çalışır.
 
@@ -27,15 +30,17 @@ Konuşamayan ama gözlerini kontrol edebilen, Türkçe konuşan kişiler ve onla
 
 ## Ekranlar
 
-> Aşağıdaki görseller **taslak çizimlerdir** (koddan üretilmiş önizleme), gerçek ekran görüntüsü değildir. Gerçek ekran görüntüleri katkı olarak çok değerlidir.
+> Görseller programın kendi ekranlarıdır (v0.10). Kişi, sohbet, haber ve video adları uydurmadır.
 
 | Ana ekran | Klavye | Ağrı haritası |
 |---|---|---|
 | ![Ana ekran](docs/ekranlar/home.png) | ![Klavye](docs/ekranlar/keyboard.png) | ![Ağrı haritası](docs/ekranlar/body_front.png) |
 | **Ne hissediyorsunuz?** | **Haber okuma** | **Ayarlar** |
 | ![His seçimi](docs/ekranlar/pain_type.png) | ![Haber](docs/ekranlar/news_read.png) | ![Ayarlar](docs/ekranlar/settings.png) |
+| **WhatsApp sohbeti** | **YouTube** | **Aktiviteler** |
+| ![WhatsApp](docs/ekranlar/wa_chat.png) | ![YouTube](docs/ekranlar/yt_home.png) | ![Aktiviteler](docs/ekranlar/activities.png) |
 
-Diğer taslaklar: [docs/ekranlar](docs/ekranlar/).
+Diğer ekranlar: [docs/ekranlar](docs/ekranlar/).
 
 ## Kurulum
 
@@ -56,6 +61,12 @@ dotnet build src/GozIletisim.csproj -c Release
 
 .NET SDK 8 veya üstü yeterlidir (hedef `net472`; referans derlemeleri NuGet'ten gelir, Linux'ta da derlenir ama yalnız Windows'ta çalışır). Çıktı `src/bin/Release/` altına düşer; `kurulum/` içindeki betiklerle birlikte zip'lenir.
 
+Çekirdek testleri (bakışla seçme, kelime tahmini, ayar ve ekran dosyaları):
+
+```
+dotnet test testler/Testler.csproj
+```
+
 ## Tobii kurulumu
 
 1. Tobii Eye Tracker 5'i takın ve Tobii'nin kendi programı **Tobii Experience**'ı kurun (Windows önerir ya da Microsoft Store'da bulunur). Kalibrasyonu orada yapın.
@@ -75,14 +86,15 @@ Program anahtar olmadan tam çalışır ve Windows'un Türkçe sesiyle konuşur.
 - Anahtar **Ayarlar > Ses, yapay zekâ ve hesaplar > Anahtar** ile girilir ve bilgisayarda Windows DPAPI ile, yalnızca o Windows kullanıcısının açabileceği şekilde şifreli saklanır. Repoda ya da yapılandırma dosyalarında anahtar yoktur.
 - Kurulumu kolaylaştırmak için `openai_anahtar.txt` dosyası `Kur.bat`'ın yanına konabilir; program ilk açılışta onu şifreleyip düz dosyayı siler. **Bu dosyanın bulunduğu bir zip'i asla paylaşmayın ya da repoya eklemeyin** (`.gitignore` bunu engeller).
 - Bu program için ayrı bir anahtar açın ve OpenAI hesabınızda düşük bir harcama sınırı koyun.
-- Model adları `src/config/yapay_zeka.json` içinde, OpenAI değiştirdikçe güncellenebilir.
+- Model adları `src/config/yapay_zeka.json` içinde, OpenAI değiştirdikçe güncellenebilir. OpenAI, v0.9 ve öncesinin kullandığı metin modellerini 14 Ocak 2027'de kapatıyor; v0.10 yerine geçen modeli kullanır.
 
 ## Gizlilik
 
 - **Bakış verisi** bilgisayardan çıkmaz ve kaydedilmez.
-- **OpenAI açıksa** OpenAI'ye giden: sesli okunacak cümleler, "Cümle yap"ta yazılan kelimeler, "Özetle"de haber metni. WhatsApp mesajları OpenAI'ye gönderilmez, her zaman Windows sesiyle okunur ("Cümle yap" sohbet bağlamı ayarı varsayılan olarak kapalıdır).
-- **Öğrenilen kelimeler** (`ogrenilen_kelimeler.json`), kayıtlı cümleler, ses önbelleği ve WhatsApp/YouTube oturumu yalnızca kurulu klasörde, o bilgisayarda durur. Ayarlardan sıfırlanabilir.
-- **Hata kaydı** (`kayit.txt`) mesaj içeriği yazmaz ama sohbet adları geçebilir. Bir hata bildirirken paylaşmadan önce içine bakın.
+- **OpenAI açıksa** OpenAI'ye giden: sesli okunacak cümleler, "Cümle yap"ta yazılan kelimeler, "Özetle"de haber metni, "Sesli oku" ile okutulan haber ve notlar. **Konuşma sesi OpenAI seçiliyse WhatsApp'ta "Sesli oku" ile okutulan mesajlar da OpenAI'ye gider** (v0.9'dan beri); istemiyorsanız konuşma sesini Windows seçin. "Cümle yap"ın sohbet mesajlarını bağlam olarak göndermesi varsayılan olarak kapalıdır.
+- **YouTube araması** yazılırken öneriler için harfler Google'a gider.
+- **Öğrenilen kelimeler** (`ogrenilen_kelimeler.json`), kayıtlı cümleler, notlar, video listeleri, ses önbelleği ve WhatsApp/YouTube oturumu yalnızca kurulu klasörde, o bilgisayarda durur. Ayarlardan sıfırlanabilir.
+- **Hata kaydı** (`kayit.txt`) mesaj içeriği ve (v0.10'dan beri) sohbet adı yazmaz. Yine de bir hata bildirirken paylaşmadan önce içine bakın.
 - Program kendisi hiçbir sunucuya istatistik göndermez.
 
 ## WhatsApp ve YouTube hakkında uyarı
@@ -100,8 +112,10 @@ Katkılarınızı bekliyoruz: hata bildirimleri, gerçek kullanım deneyimi, ekr
 
 ## Yol haritası
 
-- [ ] Gerçek Tobii ile ilk saha testi ve ayarların (bakma süresi, yapışma) ince ayarı
-- [ ] Gerçek ekran görüntüleri ve kısa tanıtım videosu
+- [x] Gerçek Tobii Eye Tracker 5 bağlantısı
+- [ ] Tobii ile uzun süreli saha testi ve ayarların (bakma süresi, yapışma) ince ayarı
+- [x] Gerçek ekran görüntüleri
+- [ ] Kısa tanıtım videosu
 - [ ] İmzalı kurulum dosyası (SmartScreen uyarısı olmadan)
 - [ ] Arayüz metinlerini dosyaya taşıyıp çok dilli hale getirme (önce İngilizce)
 - [ ] Web kamerası ile bakış (Tobii'siz) seçeneği
@@ -122,7 +136,7 @@ Tobii, Tobii Eye Tracker 5 ve Tobii Experience, Tobii AB'nin markalarıdır; bu 
 
 > ⚠️ **Not a medical device.** Do not rely on it as the only way to call for help. Tobii's consumer licence excludes medical and high-risk use.
 
-**Features:** dwell selection with a fill ring (blink-tolerant), caregiver alarm (works offline), quick needs phrases, a three-step pain map (body area → sensation → severity → spoken sentence), grouped Turkish keyboard with adaptive word prediction, saved phrases, news reader, experimental in-app WhatsApp Web and YouTube, and optional OpenAI features (natural voice, sentence expansion, news summary) with the user's own API key.
+**Features:** dwell selection with a fill ring (blink-tolerant), caregiver alarm (works offline), quick needs phrases, a three-step pain map (body area → sensation → severity → spoken sentence), grouped Turkish keyboard with adaptive word prediction, one-look undo for cleared text, gaze lock ("rest" point), saved phrases, notes, news reader, Turkish live TV/radio and Quran audio, experimental in-app WhatsApp Web and YouTube, and optional OpenAI features (natural voice, sentence expansion, news summary) with the user's own API key.
 
 **Install:** download the release zip, unzip, run `Kur.bat` (per-user install, no admin rights). Requires Windows 10/11 64-bit; WebView2 Runtime for WhatsApp/YouTube.
 
@@ -130,12 +144,12 @@ Tobii, Tobii Eye Tracker 5 ve Tobii Experience, Tobii AB'nin markalarıdır; bu 
 
 **OpenAI (optional):** the key is entered in Settings and stored encrypted with Windows DPAPI. No key is in this repository. Use a separate key with a low spending limit.
 
-**Privacy:** gaze data never leaves the PC. With OpenAI on, spoken sentences, typed words for "make a sentence" and news text for summaries are sent to OpenAI; WhatsApp messages are not. Learned words and logs stay on the PC.
+**Privacy:** gaze data never leaves the PC. With OpenAI on, spoken sentences, typed words for "make a sentence" and news text for summaries are sent to OpenAI, as is any text read aloud with the OpenAI voice, **including WhatsApp messages** (choose the Windows voice to keep them local). YouTube search text goes to Google for suggestions. Learned words and logs stay on the PC.
 
 **WhatsApp/YouTube:** these drive the websites inside an embedded browser. This is not an official integration; WhatsApp's terms forbid unauthorised automated access and accounts may be restricted. Experimental, use at your own risk.
 
-**Build:** `dotnet build src/GozIletisim.csproj -c Release` (targets .NET Framework 4.7.2; builds with .NET SDK 8+).
+**Build:** `dotnet build src/GozIletisim.csproj -c Release` (targets .NET Framework 4.7.2; builds with .NET SDK 8+). Core tests: `dotnet test testler/Testler.csproj`.
 
-**Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Real-device testing, screenshots, translations and new gaze sources are most wanted.
+**Contributing:** see [CONTRIBUTING.md](CONTRIBUTING.md). Real-device testing, translations and new gaze sources are most wanted.
 
 **Licence:** code under [MIT](LICENSE); word list under CC BY-SA 4.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with Tobii, WhatsApp or YouTube.

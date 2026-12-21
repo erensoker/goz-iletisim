@@ -3,6 +3,7 @@ chcp 65001 >nul
 setlocal
 title Goz Iletisim kurulumu
 set "KAYNAK=%~dp0GozIletisim"
+if not exist "%KAYNAK%\GozIletisim.exe" if exist "%~dp0..\GozIletisim\GozIletisim.exe" set "KAYNAK=%~dp0..\GozIletisim"
 set "HEDEF=%LOCALAPPDATA%\GozIletisim"
 
 if not exist "%KAYNAK%\GozIletisim.exe" (
@@ -36,20 +37,51 @@ if not defined WV2 (
   echo.
 )
 
+rem Program aciksa dosyalari kilitler, guncelleme sessizce yarim kalirdi: once kapat
+tasklist /fi "imagename eq GozIletisim.exe" 2>nul | find /i "GozIletisim.exe" >nul
+if not errorlevel 1 (
+  echo Goz Iletisim su an acik. Guncelleme icin kapatilacak.
+  choice /c EH /m "Program kapatilsin mi? (E=Evet, H=Hayir - kurulum iptal)"
+  if errorlevel 2 exit /b 1
+  taskkill /im GozIletisim.exe /f >nul 2>&1
+  timeout /t 2 /nobreak >nul
+)
+
 echo Kuruluyor: %HEDEF%
 if not exist "%HEDEF%" mkdir "%HEDEF%"
 
-rem Programi ve ekranlari guncelle; kisisel dosyalari (ayarlar, ogrenilen kelimeler, kayitli cumleler) koru
-robocopy "%KAYNAK%" "%HEDEF%" /E /XF settings.json ogrenilen_kelimeler.json kayitli_cumleler.txt /NFL /NDL /NJH /NJS /NP >nul
+rem Programi ve ekranlari guncelle; kisisel dosyalari (ayarlar, ogrenilen kelimeler, kayitli cumleler, notlar, listeler) koru
+robocopy "%KAYNAK%" "%HEDEF%" /E /XF settings.json ogrenilen_kelimeler.json kayitli_cumleler.txt notlar.json oynatma_listeleri.json /R:3 /W:2 /NFL /NDL /NJH /NJS /NP >nul
+if errorlevel 8 (
+  echo.
+  echo HATA: Dosyalar kopyalanamadi. Program hala acik olabilir ya da klasor kilitli.
+  echo Bilgisayari yeniden baslatip Kur.bat'i tekrar calistirin.
+  pause
+  exit /b 1
+)
 for %%F in (settings.json ogrenilen_kelimeler.json kayitli_cumleler.txt) do (
   if not exist "%HEDEF%\%%F" if exist "%KAYNAK%\%%F" copy /y "%KAYNAK%\%%F" "%HEDEF%\" >nul
 )
 
+rem 0.8.1: "Beni yalniz birakmayin." varsayilan kayitli cumlelerden cikarildi; eski kurulumdaki listeden de sil (diger cumlelere dokunmaz)
+if exist "%HEDEF%\kayitli_cumleler.txt" powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$f='%HEDEF%\kayitli_cumleler.txt'; $l=[IO.File]::ReadAllLines($f,[Text.Encoding]::UTF8); $k=@($l | Where-Object { $_.Trim() -ne ('Beni yaln'+[char]0x131+'z b'+[char]0x131+'rakmay'+[char]0x131+'n.') }); if($k.Count -ne $l.Count){ [IO.File]::WriteAllLines($f,[string[]]$k,(New-Object Text.UTF8Encoding $true)) }" >nul 2>&1
+
 rem Istege bagli: Kur.bat'in yanina konan openai_anahtar.txt programa aktarilir.
 rem Program ilk acilista anahtari bu bilgisayarda sifreler ve duz dosyayi siler.
-if exist "%~dp0openai_anahtar.txt" (
-  copy /y "%~dp0openai_anahtar.txt" "%HEDEF%\openai_anahtar.txt" >nul
-  echo OpenAI anahtari eklendi. Program ilk acilista sifreleyip saklayacak.
+rem Not Defteri dosyayi cogu zaman "openai_anahtar.txt.txt" diye kaydeder: onu da kabul et
+for %%A in ("%~dp0openai_anahtar.txt" "%~dp0openai_anahtar.txt.txt") do (
+  if exist %%A (
+    copy /y %%A "%HEDEF%\openai_anahtar.txt" >nul
+    echo OpenAI anahtari eklendi. Program ilk acilista sifreleyip saklayacak.
+  )
+)
+
+rem Istege bagli: Kur.bat'in yanina konan tobii_stream_engine.dll (Tobii'den indirilen, 64 bit) programin tobii klasorune kopyalanir
+if exist "%~dp0tobii_stream_engine.dll" (
+  if not exist "%HEDEF%\tobii" mkdir "%HEDEF%\tobii"
+  copy /y "%~dp0tobii_stream_engine.dll" "%HEDEF%\tobii\" >nul
+  echo Tobii dosyasi ^(tobii_stream_engine.dll^) eklendi.
 )
 
 rem Internetten indirilen dosyalarin engelini kaldir (yoksa Windows her acilista uyari verebilir)
@@ -68,6 +100,12 @@ if errorlevel 2 (
     "$w=New-Object -ComObject WScript.Shell; $s=$w.CreateShortcut([Environment]::GetFolderPath('Startup')+'\Goz Iletisim.lnk'); $s.TargetPath='%HEDEF%\GozIletisim.exe'; $s.WorkingDirectory='%HEDEF%'; $s.Save()"
 )
 
+rem Kontrol listesi: cihaz geldigi gun eksik ne var, kurulumda gorulsun
+echo.
+echo ---- Kontrol ----
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$h='%HEDEF%'; $d=@((Join-Path $h 'tobii_stream_engine.dll'),(Join-Path $h 'tobii\tobii_stream_engine.dll')) | Where-Object { Test-Path $_ }; if(-not $d){ foreach($r in @($env:ProgramFiles,$env:ProgramW6432)){ if($r -and (Test-Path (Join-Path $r 'Tobii'))){ $d=@(Get-ChildItem (Join-Path $r 'Tobii') -Recurse -Filter tobii_stream_engine.dll -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName) } } }; if($d){ 'Tobii dosyasi: VAR  ('+@($d)[0]+')' } else { 'Tobii dosyasi: YOK  - Tobii goz izleyici icin tobii_stream_engine.dll gerekir (BENIOKU.txt bolum 3). Fare ile calisir.' }; $tr=$false; foreach($k in 'HKLM:\SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens','HKLM:\SOFTWARE\Microsoft\Speech\Voices\Tokens','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Speech\Voices\Tokens'){ Get-ChildItem $k -ErrorAction SilentlyContinue | ForEach-Object { $l=[string](Get-ItemProperty (Join-Path $_.PSPath 'Attributes') -ErrorAction SilentlyContinue).Language; if((($l -split ';') | ForEach-Object { $_.Trim().TrimStart('0') }) -contains '41f' -or $_.PSChildName -match 'trTR'){ $tr=$true } } }; if($tr){ 'Turkce ses: VAR' } else { 'Turkce ses: YOK  - Ayarlar > Saat ve dil > Konusma > Ses ekle > Turkce (yoksa cumleler bozuk okunur)' }"
+echo -----------------
 echo.
 echo Kurulum tamam. Masaustundeki "Goz Iletisim" kisayolu ile acabilirsiniz.
 echo Programdan cikmak icin klavyede Esc tusuna basin.

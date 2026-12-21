@@ -20,6 +20,9 @@ namespace GozIletisim.Audio
 
         public void Init(string preferredName)
         {
+            // yeniden yüklemede eskisini bırak (yoksa iki ses motoru açık kalır, eski ses ayarı sızar)
+            try { sapi?.Dispose(); } catch { }
+            sapi = null; oneCore = null; HasTurkish = false; VoiceInfo = "Ses yok";
             try
             {
                 sapi = new SpeechSynthesizer();
@@ -46,15 +49,30 @@ namespace GozIletisim.Audio
                 {
                     dynamic cat = Activator.CreateInstance(catType);
                     cat.SetId(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech_OneCore\Voices", false);
-                    dynamic tokens = cat.EnumerateTokens("Language=41F", "");
-                    if (tokens.Count > 0)
+                    // "Language=41F" süzgeci Windows'ta hiç sonuç döndürmüyor (öznitelik "41f" / "041f" diye kayıtlı):
+                    // Tolga kurulu olduğu halde İngilizce sesle Türkçe okunuyordu. Hepsini gezip kendimiz seçiyoruz.
+                    dynamic tokens = cat.EnumerateTokens("", "");
+                    object best = null; string bestDesc = null;
+                    int n = tokens.Count;
+                    for (int i = 0; i < n; i++)
+                    {
+                        dynamic tk = tokens.Item(i);
+                        string desc = "", id = "", lang = "";
+                        try { desc = (string)tk.GetDescription(0); } catch { }
+                        try { id = (string)tk.Id; } catch { }
+                        try { lang = (string)tk.GetAttribute("Language"); } catch { }
+                        bool named = !string.IsNullOrEmpty(preferredName) && desc.IndexOf(preferredName, StringComparison.OrdinalIgnoreCase) >= 0;
+                        bool turkish = IsTurkishLang(lang) || id.IndexOf("trTR", StringComparison.OrdinalIgnoreCase) >= 0
+                                       || desc.IndexOf("Turkish", StringComparison.OrdinalIgnoreCase) >= 0 || desc.IndexOf("Türkçe", StringComparison.OrdinalIgnoreCase) >= 0;
+                        if (named || (turkish && best == null)) { best = tk; bestDesc = desc; if (named) break; }
+                    }
+                    if (best != null)
                     {
                         object v = Activator.CreateInstance(voiceType);
-                        object token = tokens.Item(0);
                         // SpVoice.Voice "putref" özelliğidir; dynamic ile atama her sistemde çalışmayabilir
-                        voiceType.InvokeMember("Voice", System.Reflection.BindingFlags.PutRefDispProperty, null, v, new[] { token });
+                        voiceType.InvokeMember("Voice", System.Reflection.BindingFlags.PutRefDispProperty, null, v, new[] { best });
                         oneCore = v;
-                        VoiceInfo = (string)tokens.Item(0).GetDescription(0);
+                        VoiceInfo = bestDesc;
                         HasTurkish = true;
                         return;
                     }
@@ -71,6 +89,14 @@ namespace GozIletisim.Audio
             catch { VoiceInfo = "Türkçe ses bulunamadı"; }
         }
 
+        /// <summary>SAPI dil özniteliği: "41f", "041F", "409;41f" gibi onaltılık kodlar.</summary>
+        static bool IsTurkishLang(string attr)
+        {
+            foreach (var p in (attr ?? "").Split(';'))
+                if (int.TryParse(p.Trim(), System.Globalization.NumberStyles.HexNumber, null, out int code) && code == 0x41F) return true;
+            return false;
+        }
+
         public void Speak(string text, int rate, int volume)
         {
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -80,7 +106,7 @@ namespace GozIletisim.Audio
                 {
                     oneCore.Rate = rate;
                     oneCore.Volume = volume;
-                    oneCore.Speak(text, 1 | 2); // SVSFlagsAsync | SVSFPurgeBeforeSpeak
+                    oneCore.Speak(text, 1 | 2 | 16); // SVSFlagsAsync | SVSFPurgeBeforeSpeak | SVSFIsNotXML ("<" içeren mesajlar bozulmasın)
                     return;
                 }
                 if (sapi != null)
