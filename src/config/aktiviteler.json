@@ -1,0 +1,31 @@
+// Aktiviteler ekranı: canlı TV ve radyo yayınları, Kur'an-ı Kerim.
+// Yeni kanal eklenebilir: "url" bir canlı yayın adresi (.m3u8) ya da ses dosyasıdır; radyo için "audio": true yazın.
+{
+  "channels": [
+    { "name": "TRT 1", "url": "https://tv-trt1.medya.trt.com.tr/master.m3u8" },
+    { "name": "TRT Haber", "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8" },
+    { "name": "TRT FM", "url": "https://rd-trtfm.medya.trt.com.tr/master.m3u8", "audio": true },
+    { "name": "TRT Belgesel", "url": "https://tv-trtbelgesel.medya.trt.com.tr/master.m3u8" },
+    { "name": "TRT Türkü", "url": "https://rd-trtturku.medya.trt.com.tr/master.m3u8", "audio": true },
+    { "name": "TRT Nağme", "url": "https://rd-trtnagme.medya.trt.com.tr/master.m3u8", "audio": true }
+  ],
+  // Kur'an-ı Kerim okuyanlar. %N% yerine sûre numarası konur (001 ... 114).
+  "reciters": [
+    { "name": "Abdülbasit Abdüssamed", "url": "https://server7.mp3quran.net/basit/%N%.mp3" },
+    { "name": "Mişari Raşid el-Afasi", "url": "https://server8.mp3quran.net/afs/%N%.mp3" }
+  ],
+  "surahs": [
+    "Fâtiha", "Bakara", "Âl-i İmrân", "Nisâ", "Mâide", "En'âm", "A'râf", "Enfâl", "Tevbe", "Yûnus",
+    "Hûd", "Yûsuf", "Ra'd", "İbrâhîm", "Hicr", "Nahl", "İsrâ", "Kehf", "Meryem", "Tâhâ",
+    "Enbiyâ", "Hac", "Mü'minûn", "Nûr", "Furkân", "Şuarâ", "Neml", "Kasas", "Ankebût", "Rûm",
+    "Lokmân", "Secde", "Ahzâb", "Sebe'", "Fâtır", "Yâsîn", "Sâffât", "Sâd", "Zümer", "Mü'min",
+    "Fussilet", "Şûrâ", "Zuhruf", "Duhân", "Câsiye", "Ahkâf", "Muhammed", "Fetih", "Hucurât", "Kâf",
+    "Zâriyât", "Tûr", "Necm", "Kamer", "Rahmân", "Vâkıa", "Hadîd", "Mücâdele", "Haşr", "Mümtehine",
+    "Saf", "Cuma", "Münâfikûn", "Tegâbün", "Talâk", "Tahrîm", "Mülk", "Kalem", "Hâkka", "Meâric",
+    "Nûh", "Cin", "Müzzemmil", "Müddessir", "Kıyâme", "İnsân", "Mürselât", "Nebe'", "Nâziât", "Abese",
+    "Tekvîr", "İnfitâr", "Mutaffifîn", "İnşikâk", "Bürûc", "Târık", "A'lâ", "Gâşiye", "Fecr", "Beled",
+    "Şems", "Leyl", "Duhâ", "İnşirâh", "Tîn", "Alak", "Kadr", "Beyyine", "Zilzâl", "Âdiyât",
+    "Kâria", "Tekâsür", "Asr", "Hümeze", "Fîl", "Kureyş", "Mâûn", "Kevser", "Kâfirûn", "Nasr",
+    "Tebbet", "İhlâs", "Felak", "Nâs"
+  ]
+}
